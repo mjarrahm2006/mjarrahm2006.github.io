@@ -94,6 +94,16 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 </section>
 
 <section>
+  <h2>🛡️ الإشراف</h2>
+  <div class="boards">
+    <div class="board"><h3>🔨 المتبندين</h3><div id="bans"></div></div>
+    <div class="board"><h3>🤐 المكتومين</h3><div id="mutes"></div></div>
+    <div class="board"><h3>🥾 المطرودين</h3><div id="kicks"></div></div>
+    <div class="board"><h3>🗑️ المحذوفات</h3><div id="deleted"></div></div>
+  </div>
+</section>
+
+<section>
   <h2>🏆 المتصدرين</h2>
   <div class="boards">
     <div class="board"><h3>⭐ أعلى مستويات</h3><div id="top_lvl"></div></div>
@@ -119,6 +129,7 @@ const FILTERS = ['الكل','أدمن','مسح','دخول','ديت','امان'];
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
+const fmtLeft = s => s>=86400 ? Math.floor(s/86400)+' يوم' : (s>=3600 ? Math.floor(s/3600)+' س '+Math.floor((s%3600)/60)+' د' : Math.floor(s/60)+' د');
 
 document.getElementById('chips').innerHTML = FILTERS.map(f=>`<span class="chip${f===filter?' on':''}" data-f="${f}">${f==='الكل'?'الكل':f}</span>`).join('');
 document.getElementById('chips').onclick = e => {
@@ -170,6 +181,14 @@ async function tick(){
     board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
     const cs = d.confessions||[];
     document.getElementById('confessions').innerHTML = cs.length ? cs.map(c=>`<div class="row"><span class="nm"><b>${esc(c.who)}</b>${c.to?(' لـ <b>'+esc(c.to)+'</b>'):''}: ${esc(c.text)}</span><span class="vl">${fmtT(c.ts)}</span></div>`).join('') : '<div class="none">مفيش اعترافات لسه</div>';
+    const bn = d.bans||[];
+    document.getElementById('bans').innerHTML = bn.length ? bn.map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}${x.reason?(' · '+esc(x.reason)):''}</span><span class="vl">${fmtT(x.ts)}</span></div>`).join('') : '<div class="none">مفيش</div>';
+    const mu = d.mutes||[];
+    document.getElementById('mutes').innerHTML = mu.length ? mu.map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}</span><span class="vl">فاضل ${fmtLeft(x.left)}</span></div>`).join('') : '<div class="none">مفيش</div>';
+    const kk = d.kicks||[];
+    document.getElementById('kicks').innerHTML = kk.length ? kk.map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}</span><span class="vl">${fmtT(x.ts)}</span></div>`).join('') : '<div class="none">مفيش</div>';
+    const dl = d.deleted||[];
+    document.getElementById('deleted').innerHTML = dl.length ? dl.map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b> في #${esc(x.ch)}: ${esc(x.content)}</span><span class="vl">${fmtT(x.ts)}</span></div>`).join('') : '<div class="none">مفيش</div>';
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
