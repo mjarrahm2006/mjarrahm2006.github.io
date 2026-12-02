@@ -79,7 +79,7 @@ section[data-hide='1']{display:none!important}
 <div class="app">
 <aside class="side">
   <div class="brand"><div class="lg">🤖</div><span>رغي بوت</span></div>
-  <div class="picker"><img id="pimg" src="" alt=""><select id="gsel"></select></div>
+  <div class="picker"><img id="pimg" src="" alt="" style="display:none"><select id="gsel"></select></div>
   <div class="navh">القائمة</div>
   <button class="nav on" data-p="ov"><span class="ic">🏠</span><span class="tx">نظرة عامة</span></button>
   <button class="nav" data-p="eco"><span class="ic">🏦</span><span class="tx">الاقتصاد والمتصدرين</span></button>
@@ -233,7 +233,7 @@ async function tick(){
       const gs=document.getElementById('gsel'); const cur=window.selG||(d.guilds[0]&&d.guilds[0].id);
       if(gs.options.length!==d.guilds.length){ gs.innerHTML=d.guilds.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''); gs.onchange=()=>{window.selG=gs.value;tick()}; }
       gs.value=cur; const sg=d.guilds.find(x=>x.id===cur)||d.guilds[0];
-      if(sg){ document.getElementById('pimg').src=sg.icon||''; const prim=d.guilds[0];
+      if(sg){ {const pi=document.getElementById('pimg'); if(sg.icon){pi.src=sg.icon;pi.style.display='';}else pi.style.display='none';} const prim=d.guilds[0];
         const nt=document.getElementById('gnote');
         if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='ده سيرفر تاني: بنعرض بياناته الأساسية بس. الاقتصاد والإشراف والاعترافات لسه خاصة بسيرفر '+prim.name;
           document.getElementById('gname').textContent='لوحة '+sg.name;
