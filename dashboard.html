@@ -465,7 +465,7 @@ async function tick(){
         const f=h[0][1], l=h[h.length-1][1], pc=f?((l-f)/f*100):0; document.getElementById('ecochg').textContent='التغير من أول قياس: '+(pc>=0?'+':'')+pc.toFixed(1)+'% (القياس كل نص ساعة، الرسم بيكبر مع الوقت)'; }
       else { ch.innerHTML=''; document.getElementById('ecochg').textContent='الرسم هيظهر بعد قياسين (كل نص ساعة).'; } }
     {const eu=window.__fbUser; const es=document.getElementById('editsec');
-      if(eu&&window.__sup){ es.style.display='';
+      tmCheck(); if(eu&&(window.__sup||window.__tmEdit)){ es.style.display='';
         document.getElementById('ed_log').innerHTML=(d.audit&&d.audit.length)?d.audit.map(a=>'<div class="ev"><span class="t">'+fmtT(a.ts)+'</span><span class="tag">'+esc(a.what)+'</span><span>'+esc(String(a.target))+': '+fmt(a.before)+' ← '+fmt(a.after)+'</span></div>').join(''):'<div class="empty">مفيش تعديلات لسه</div>';
       } else es.style.display='none'; }
     const ds = document.getElementById('discsec');
@@ -660,7 +660,7 @@ document.addEventListener('click',function(e){
   if(!(hr>=0&&hr<=23)){ st.textContent='الساعة من 0 لـ 23'; return; }
   if(!confirm('تأكيد قيفاواي السيرفر: جايزة '+amt+' | يوم '+dy+' | ساعة '+hr+' | '+(window.__gwOn?'شغال':'مقفول'))) return;
   st.textContent='⏳ بيتبعت...';
-  firebase.firestore().collection('panel_requests').add({type:'econ', op:'wgiv', gid:String(g.id), prize:amt, weekday:dy, hour:hr, on:!!window.__gwOn, uid:'discord:1153248138686124032', ts:Date.now(), status:'pending'}).then(function(r){
+  firebase.firestore().collection('panel_requests').add({type:'econ', op:'wgiv', gid:String(g.id), prize:amt, weekday:dy, hour:hr, on:!!window.__gwOn, uid:(window.__sup?'discord:1153248138686124032':u.uid), ts:Date.now(), status:'pending'}).then(function(r){
     st.textContent='✅ اتبعت. التنفيذ خلال ثواني';
     let n=0; const iv=setInterval(function(){ r.get().then(function(dd){ const x=dd.data()||{}; if(x.status==='done'){ st.textContent='✅ اتنفذ: '+(x.note||''); clearInterval(iv);} else if(x.status==='error'){ st.textContent='❌ '+(x.note||'فشل'); clearInterval(iv);} }); if(++n>12) clearInterval(iv); },3000);
   }).catch(function(){ st.textContent='❌ مقدرش يبعت'; });
@@ -687,6 +687,7 @@ function loadConfessions(gid){
 
 
 function setHdr(){ var p=window.__pf||{}; var g=document.getElementById('gname'); var im=document.getElementById('gicon'); if(p.n||p.a){ g.textContent=p.n||'لوحة التحكم'; if(p.a){im.src=p.a;im.style.display='';im.style.borderRadius='50%';} } else if(window.__fbUser){ g.textContent=window.__fbUser.displayName||'لوحة التحكم'; } }
+async function tmCheck(){ try{ if(window.__sup||window.__rank!=='tester'){ window.__tmEdit=false; return; } if(Date.now()-(window.__tmT||0)<20000) return; window.__tmT=Date.now(); const s=await firebase.firestore().collection('tm').doc('state').get(); window.__tmEdit=!!(s.exists&&s.data().on); }catch(e){ window.__tmEdit=false; } }
 function rankChip(){ const RK={superowner:'Super Owner',founder:'Founder',owner:'Owner',tester:'Tester'}; const r=window.__sup?'superowner':window.__rank; let el=document.getElementById('rankchip'); const host=document.getElementById('gname')||document.querySelector('.brand'); if(!el){ el=document.createElement('span'); el.id='rankchip'; el.style.cssText='display:inline-block;margin:0 8px;padding:2px 10px;border-radius:12px;background:var(--acc,#d9a877);color:#1b1410;font-size:12px;font-weight:700;vertical-align:middle'; const b=document.querySelector('.brand')||document.querySelector('.side .logo')||document.querySelector('aside'); (b||document.body).appendChild(el); } el.style.display=(r&&RK[r])?'inline-block':'none'; el.textContent=RK[r]||''; }
 function lkEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 async function lkReq(type,gid){ const u=window.__fbUser; if(!u) throw 'noauth'; return firebase.firestore().collection('panel_requests').add({type:type,gid:gid||'',uid:u.uid,ts:Date.now(),status:'pending'}); }
@@ -734,14 +735,14 @@ async function gateAccess(u){
 document.addEventListener('click',function(e){
   if(!e.target||e.target.id!=='ed_go') return;
   const u=window.__fbUser, st=document.getElementById('ed_st');
-  if(!u||!window.__sup){ st.textContent='للسوبر أدمن بس'; return; }
+  if(!u||!(window.__sup||window.__tmEdit)){ st.textContent='للسوبر أدمن بس (التيستر بيعدل بس لما وضع الاختبار شغال)'; return; }
   const op=document.getElementById('ed_op').value, mode=document.getElementById('ed_mode').value, tg=document.getElementById('ed_target').value.trim(), amt=document.getElementById('ed_amt').value;
   if(op!=='treasury'&&!tg){ st.textContent='اكتب اللاعب أو الرمز'; return; }
   if(amt===''||Number(amt)<0){ st.textContent='اكتب مبلغ صح'; return; }
   const lbl={cash:'فلوس لاعب',treasury:'الخزنة',price:'سعر'}[op];
   if(!confirm('تأكيد: '+lbl+' | '+mode+' | '+(tg||'-')+' | '+amt)) return;
   st.textContent='⏳ بيتبعت...';
-  firebase.firestore().collection('panel_requests').add({type:'econ', op:op, mode:mode, target:tg, amount:Number(amt), uid:'discord:1153248138686124032', ts:Date.now(), status:'pending'}).then(function(r){
+  firebase.firestore().collection('panel_requests').add({type:'econ', op:op, mode:mode, target:tg, amount:Number(amt), uid:(window.__sup?'discord:1153248138686124032':u.uid), ts:Date.now(), status:'pending'}).then(function(r){
     st.textContent='✅ اتبعت. التنفيذ خلال ثواني والسجل بيتحدث كل دقيقتين';
     let n=0; const iv=setInterval(function(){ r.get().then(function(dd){ const x=dd.data()||{}; if(x.status==='done'){ st.textContent='✅ اتنفذ: '+(x.note||''); clearInterval(iv);} else if(x.status==='error'){ st.textContent='❌ '+(x.note||'فشل'); clearInterval(iv);} }); if(++n>12) clearInterval(iv); },3000);
   }).catch(function(){ st.textContent='❌ مقدرش يبعت'; });
