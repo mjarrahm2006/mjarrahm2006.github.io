@@ -198,6 +198,16 @@ section[data-hide='1']{display:none!important}
     <button class="nav on" id="ed_go" style="width:auto;padding:8px 18px">تنفيذ</button>
   </div>
   <div id="ed_st" style="color:#a89684;font-size:13px;margin:6px 0"></div>
+  <h3 style="margin-top:16px">🎉 القيفاواي الأسبوعي (السيرفر المختار)</h3>
+  <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+    <input id="gw_amt" type="number" min="100" step="any" placeholder="الجايزة (كاش)" style="width:150px">
+    <select id="gw_day"><option value="0">الاتنين</option><option value="1">التلات</option><option value="2">الأربع</option><option value="3">الخميس</option><option value="4">الجمعة</option><option value="5">السبت</option><option value="6">الحد</option></select>
+    <input id="gw_hour" type="number" min="0" max="23" placeholder="الساعة 0-23" style="width:110px">
+    <button class="nav" id="gw_toggle" style="width:auto;padding:8px 14px">⛔ مقفول</button>
+    <button class="nav on" id="gw_go" style="width:auto;padding:8px 18px">حفظ</button>
+  </div>
+  <div class="hint">البوت بيعلن القيفاواي وبيختار الفايز - ولو الجايزة مبلغ كاش بتتحول من محفظة اللي حفظ الإعدادات للفايز أوتوماتيك (لو المحفظة مش كفاية: مفيش تحويل وتنبيه خاص ليه بس). أبدًا من الخزنة.</div>
+  <div id="gw_st" style="color:#a89684;font-size:13px;margin:6px 0"></div>
   <h3 style="margin-top:14px">📜 سجل التعديلات</h3>
   <div id="ed_log"></div>
 </section>
@@ -457,7 +467,7 @@ async function tick(){
     {const ci=(_sg.conf||[]).slice().reverse();
       document.getElementById('confessions').innerHTML = ci.length ? ('<div class="none" style="color:var(--acc)">👑 اعترافات السيرفر ده ('+ci.length+') - بالأسماء، ظاهرة ليك انت بس</div>'+ci.map(function(c){ return '<div class="confcard"><div class="confhead"><span class="confnum">#'+(c.num||'?')+'</span>'+(c.from?('<span class="confwho"><span class="conflbl">من</span><b>'+esc(c.from)+'</b></span>'):'')+(c.to?('<span class="confto"><span class="conflbl">إلى</span><b>'+esc(c.to)+'</b></span>'):'')+'<span class="vl">'+fmtT(c.ts)+'</span></div><div class="confbody">'+esc(c.text||'')+'</div></div>'; }).join('')) : '<div class="none">مفيش اعترافات في السيرفر ده</div>'; }
     window._d = d;
-    rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
+    rrFill(); gvFill(); accFill(); try{growFill();protFill();gwFill();}catch(e){console.log(e)};
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
@@ -610,6 +620,31 @@ function protFill(){
   const g=rrGuild(); const p=g.prot||{}; const el=document.getElementById('protlist'); if(!el) return;
   el.innerHTML=Object.keys(PROT_LBL).map(function(k){ const on=p[k]!==false; return '<div class="row"><span class="nm">'+PROT_LBL[k]+'</span><button class="nav" style="min-width:90px" onclick="protSet(\''+k+'\','+(on?'false':'true')+')">'+(on?'✅ شغال':'⛔ مقفول')+'</button></div>'; }).join('');
 }
+function gwFill(){
+  const g=rrGuild(); const w=(g&&g.wgiv)||{}; const t=document.getElementById('gw_toggle'); if(!t) return;
+  if(document.activeElement&&['gw_amt','gw_day','gw_hour'].indexOf(document.activeElement.id)>=0) return;
+  if(typeof w.prize==='number') document.getElementById('gw_amt').value=w.prize;
+  if(typeof w.weekday==='number') document.getElementById('gw_day').value=String(w.weekday);
+  if(typeof w.hour==='number') document.getElementById('gw_hour').value=w.hour;
+  window.__gwOn=(w.on!==false);
+  t.textContent=window.__gwOn?'✅ شغال':'⛔ مقفول';
+}
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='gw_toggle'){ window.__gwOn=!window.__gwOn; e.target.textContent=window.__gwOn?'✅ شغال':'⛔ مقفول'; return; }
+  if(!e.target||e.target.id!=='gw_go') return;
+  const u=window.__fbUser, st=document.getElementById('gw_st');
+  if(!u||!window.__sup){ st.textContent='للسوبر أدمن بس'; return; }
+  const g=rrGuild(); if(!g||!g.id){ st.textContent='اختار سيرفر'; return; }
+  const amt=Number(document.getElementById('gw_amt').value), dy=Number(document.getElementById('gw_day').value), hr=Number(document.getElementById('gw_hour').value);
+  if(!(amt>=100)){ st.textContent='اكتب جايزة صح (100 على الأقل)'; return; }
+  if(!(hr>=0&&hr<=23)){ st.textContent='الساعة من 0 لـ 23'; return; }
+  if(!confirm('تأكيد قيفاواي السيرفر: جايزة '+amt+' | يوم '+dy+' | ساعة '+hr+' | '+(window.__gwOn?'شغال':'مقفول'))) return;
+  st.textContent='⏳ بيتبعت...';
+  firebase.firestore().collection('panel_requests').add({type:'econ', op:'wgiv', gid:String(g.id), prize:amt, weekday:dy, hour:hr, on:!!window.__gwOn, uid:'discord:1153248138686124032', ts:Date.now(), status:'pending'}).then(function(r){
+    st.textContent='✅ اتبعت. التنفيذ خلال ثواني';
+    let n=0; const iv=setInterval(function(){ r.get().then(function(dd){ const x=dd.data()||{}; if(x.status==='done'){ st.textContent='✅ اتنفذ: '+(x.note||''); clearInterval(iv);} else if(x.status==='error'){ st.textContent='❌ '+(x.note||'فشل'); clearInterval(iv);} }); if(++n>12) clearInterval(iv); },3000);
+  }).catch(function(){ st.textContent='❌ مقدرش يبعت'; });
+});
 function protSet(k,v){
   const g=rrGuild(); const st=document.getElementById('protst');
   if(!window.__fbUser||!g.id){ return; }
