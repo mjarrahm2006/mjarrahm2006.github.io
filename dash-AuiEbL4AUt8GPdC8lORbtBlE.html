@@ -89,6 +89,11 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 </section>
 
 <section>
+  <h2>🎭 الاعترافات</h2>
+  <div class="board"><div id="confessions"></div></div>
+</section>
+
+<section>
   <h2>🏆 المتصدرين</h2>
   <div class="boards">
     <div class="board"><h3>⭐ أعلى مستويات</h3><div id="top_lvl"></div></div>
@@ -163,6 +168,8 @@ async function tick(){
     board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
     board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
     board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
+    const cs = d.confessions||[];
+    document.getElementById('confessions').innerHTML = cs.length ? cs.map(c=>`<div class="row"><span class="nm"><b>${esc(c.who)}</b>${c.to?(' لـ <b>'+esc(c.to)+'</b>'):''}: ${esc(c.text)}</span><span class="vl">${fmtT(c.ts)}</span></div>`).join('') : '<div class="none">مفيش اعترافات لسه</div>';
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
