@@ -522,6 +522,11 @@ async function gateAccess(u){
   if(u && u.email===SUPER_EMAIL) return hideGate();
   if(u){
     try{
+      const tr=await u.getIdTokenResult();
+      const cl=tr.claims||{};
+      if(cl.super || (cl.guilds && cl.guilds.length)) return hideGate();
+    }catch(e){}
+    try{
       const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
       const d=await r.json();
       const gid=(d.server&&d.server.id)||(d.guilds&&d.guilds[0]&&d.guilds[0].id);
