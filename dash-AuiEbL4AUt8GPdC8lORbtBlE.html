@@ -108,7 +108,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 <script>
 const KEY = new URLSearchParams(location.search).get('k') || '';
 let filter = 'الكل';
-const FILTERS = ['الكل','أمر','مسح','فلوس','أدمن','دخول','ديت'];
+const FILTERS = ['الكل','أدمن','مسح','دخول','ديت'];
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
