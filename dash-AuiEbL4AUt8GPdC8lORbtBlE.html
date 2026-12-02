@@ -127,6 +127,7 @@ section[data-hide='1']{display:none!important}
   <button class="nav" data-p="cmd"><span class="ic">⚙️</span><span class="tx">الأوامر</span></button>
   <button class="nav" data-p="conf"><span class="ic">🎭</span><span class="tx">الاعترافات</span></button>
   <button class="nav" data-p="rr"><span class="ic">🎛️</span><span class="tx">رياكت رولز</span></button>
+  <button class="nav" data-p="giv"><span class="ic">🎉</span><span class="tx">قيفاواي</span></button>
   <button class="nav" data-p="mod"><span class="ic">🛡️</span><span class="tx">الإشراف والنسخ</span></button>
   <button class="nav" data-p="log"><span class="ic">📋</span><span class="tx">اللوج</span></button>
 </div>
@@ -201,6 +202,28 @@ section[data-hide='1']{display:none!important}
       <button type="button" onclick="rrAddRow()" style="padding:9px;border-radius:10px;background:#161b22;border:1px dashed #30363d;color:#e6edf3;cursor:pointer">➕ زود ايموجي ورتبة</button>
       <button type="button" onclick="rrPost()" style="padding:11px;border-radius:10px;background:#d9a877;border:none;color:#241a10;font-weight:700;cursor:pointer">انشر البانل في السيرفر 🚀</button>
       <div id="rrstatus" style="font-size:14px;min-height:18px"></div>
+    </div>
+  </div>
+</section>
+
+<section data-p="giv">
+  <h2>🎉 قيفاواي</h2>
+  <div class="hint">اعمل قيفاواي من هنا والبوت ينشره في الروم اللي تختاره بالمدة وعدد الفايزين، والسحب بيتم لوحده لما يخلص.</div>
+  <div class="board" style="padding:16px">
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:520px">
+      <label style="color:#a89684;font-size:13px">الروم</label>
+      <select id="gvchan" style="padding:10px;border-radius:10px;background:#171310;border:1px solid #3b3026;color:#f0e7dc"></select>
+      <label style="color:#a89684;font-size:13px">الجايزة</label>
+      <input id="gvprize" placeholder="مثال: 50000 كاش 🪙" style="padding:10px;border-radius:10px;background:#171310;border:1px solid #3b3026;color:#f0e7dc">
+      <label style="color:#a89684;font-size:13px">المدة</label>
+      <div style="display:flex;gap:8px">
+        <input id="gvdur" type="number" min="1" value="30" style="width:100px;padding:10px;border-radius:10px;background:#171310;border:1px solid #3b3026;color:#f0e7dc">
+        <select id="gvunit" style="flex:1;padding:10px;border-radius:10px;background:#171310;border:1px solid #3b3026;color:#f0e7dc"><option value="1">دقايق</option><option value="60">ساعات</option><option value="1440">أيام</option></select>
+      </div>
+      <label style="color:#a89684;font-size:13px">عدد الفايزين</label>
+      <input id="gvwin" type="number" min="1" max="20" value="1" style="width:100px;padding:10px;border-radius:10px;background:#171310;border:1px solid #3b3026;color:#f0e7dc">
+      <button type="button" onclick="gvPost()" style="padding:11px;border-radius:10px;background:#d9a877;border:none;color:#241a10;font-weight:700;cursor:pointer">ابدأ القيفاواي 🎉</button>
+      <div id="gvstatus" style="font-size:14px;min-height:18px"></div>
     </div>
   </div>
 </section>
@@ -345,7 +368,7 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); } rrFill();
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); } rrFill(); gvFill();
     window._d = d; renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
@@ -393,6 +416,24 @@ showPage('ov');
 
 const SUPER_EMAIL='mjarrahm2006@gmail.com';
 firebase.initializeApp({apiKey:"AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",authDomain:"ragy-bot-hub.firebaseapp.com",projectId:"ragy-bot-hub",storageBucket:"ragy-bot-hub.firebasestorage.app",messagingSenderId:"1079563338829",appId:"1:1079563338829:web:08f33e6548dc028e13c804"});
+function gvFill(){ const g=rrGuild(); const cs=document.getElementById('gvchan'); if(!cs||!g.id) return;
+  const sig=(g.id)+':'+(g.channels||[]).length;
+  if(cs.dataset.sig===sig) return; cs.dataset.sig=sig;
+  cs.innerHTML=(g.channels||[]).map(c=>'<option value="'+c.id+'">#'+esc(c.name)+'</option>').join('');
+}
+function gvPost(){ const g=rrGuild(); const st=document.getElementById('gvstatus');
+  const cid=document.getElementById('gvchan').value;
+  const prize=document.getElementById('gvprize').value.trim();
+  const mins=Math.max(1,(parseInt(document.getElementById('gvdur').value)||30)*(parseInt(document.getElementById('gvunit').value)||1));
+  const winners=Math.max(1,Math.min(20,parseInt(document.getElementById('gvwin').value)||1));
+  if(!g.id||!cid||!prize){ st.textContent='اختار الروم واكتب الجايزة'; st.style.color='#ED4245'; return; }
+  if(!window.__fbUser){ st.textContent='سجل دخول الأول'; st.style.color='#ED4245'; return; }
+  st.textContent='بيتحفظ...'; st.style.color='#a89684';
+  firebase.firestore().collection('giv_requests').add({gid:g.id, cid:cid, prize:prize, minutes:mins, winners:winners, uid:window.__fbUser.uid, ts:Date.now(), status:'pending'}).then(function(){
+    st.textContent='✅ اتبعت - القيفاواي هيظهر في الروم خلال ثواني'; st.style.color='#22C55E';
+    document.getElementById('gvprize').value='';
+  }).catch(function(e){ st.textContent='❌ حصل خطأ: '+e.message; st.style.color='#ED4245'; });
+}
 function rrGuild(){ const d=window._d||{}; const id=window.selG||(d.guilds&&d.guilds[0]&&d.guilds[0].id); return (d.guilds||[]).find(x=>x.id===id)||{}; }
 function rrFill(){ const g=rrGuild(); const cs=document.getElementById('rrchan'); if(!cs||!g.id) return;
   const sig=(g.id)+':'+(g.channels||[]).length+':'+(g.role_list||[]).length;
