@@ -455,7 +455,7 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     {const ci=(_sg.conf||[]).slice().reverse();
-      document.getElementById('confessions').innerHTML = ci.length ? ('<div class="none" style="color:var(--acc)">🔒 اعترافات السيرفر ده ('+ci.length+') - من غير أسماء</div>'+ci.map(function(c){ return '<div class="confcard"><div class="confhead"><span class="confnum">#'+(c.num||'?')+'</span><span class="vl">'+fmtT(c.ts)+'</span></div><div class="confbody">'+esc(c.text||'')+'</div></div>'; }).join('')) : '<div class="none">مفيش اعترافات في السيرفر ده</div>'; }
+      document.getElementById('confessions').innerHTML = ci.length ? ('<div class="none" style="color:var(--acc)">👑 اعترافات السيرفر ده ('+ci.length+') - بالأسماء، ظاهرة ليك انت بس</div>'+ci.map(function(c){ return '<div class="confcard"><div class="confhead"><span class="confnum">#'+(c.num||'?')+'</span>'+(c.from?('<span class="confwho"><span class="conflbl">من</span><b>'+esc(c.from)+'</b></span>'):'')+(c.to?('<span class="confto"><span class="conflbl">إلى</span><b>'+esc(c.to)+'</b></span>'):'')+'<span class="vl">'+fmtT(c.ts)+'</span></div><div class="confbody">'+esc(c.text||'')+'</div></div>'; }).join('')) : '<div class="none">مفيش اعترافات في السيرفر ده</div>'; }
     window._d = d;
     rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
     renderMod();
