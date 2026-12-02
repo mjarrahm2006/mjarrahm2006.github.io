@@ -80,6 +80,7 @@ section[data-hide='1']{display:none!important}
 .cmdrow .al{display:flex;gap:6px;flex-wrap:wrap}
 .cmdrow .ir{display:flex;gap:8px}
 .cmdrow .ir input{min-width:0;width:0;flex:1}.cmdrow .ir button{flex:none}.cname{display:inline-flex!important;direction:ltr}.cname i{font-style:normal;color:var(--brand2)}
+.cdesc{color:#98a0b3;font-size:13px;line-height:1.6;align-self:flex-start}
 #cmdsearch{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:#eee;padding:11px 14px;font-family:inherit;font-size:14px;margin-top:10px;outline:none}
 #cmdsearch:focus{border-color:var(--brand)}
 
@@ -298,13 +299,15 @@ async function tick(){
     board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
     board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
     const cs = d.confessions||[];
-    document.getElementById('confessions').innerHTML = cs.length ? cs.map(c=>`<div class="row"><span class="nm"><b>${esc(c.who)}</b>${c.to?(' لـ <b>'+esc(c.to)+'</b>'):''}: ${esc(c.text)}</span><span class="vl">${fmtT(c.ts)}</span></div>`).join('') : '<div class="none">مفيش اعترافات لسه</div>';
+    const cc = d.confessions_count||0;
+    document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
     window._d = d; renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
 }
 let _cmdSig = '';
+const CMD_DESC = {"بانك":"القايمة الرئيسية للبنك بالأزرار","تحويل":"تحويل فلوس لحد (رسوم 5% بتروح للخزنة)","تبرع":"تبرّع بفلوس لخزنة السيرفر","بورصة":"أسعار الأسهم والذهب والبيتكوين","سوق":"كل الحاجات اللي تقدر تشتريها","شراء":"شراء سهم أو حاجة من السوق","صرف":"تحويل بين الجنيه والدولار","محفظة":"أسهمك وممتلكاتك","قمار":"قامر بأي مبلغ","نهب":"اسرق فلوس من حد","راتب":"مرتبك ودخل ممتلكاتك كل 24 ساعة","وظايف":"الوظايف المتاحة حسب مستواك","مهارات":"مهاراتك اللي اتفتحت بالمستوى","تفعيل":"تغيير المهارة الشغالة","توب":"أغنى اللاعبين","مستوى":"مستواك في الشات","مستويات":"أعلى المستويات","فلوس":"إعطاء فلوس للاعب (للأونر)","خزنة":"رصيد الخزنة والدفع منها (للأونر)","خصم":"خصم على قسم أو لشخص معين (للأونر)","سعر":"تغيير سعر سهم أو معدن (للأونر)","لفل":"ضبط مستوى لاعب (للأونر)","تصفير":"مسح حاجات لاعب من غير فلوس (للأونر)","ترجيع":"ترجيع آخر حاجة اتمسحت (للأونر)","شات":"شاتات البوت الخاصة (للأونر)","ديت":"مين بيلعب ديت دلوقتي (للأونر)","ابعت":"إرسال رسالة خاصة لحد (للأونر)","موقع":"لينك موقع البوت (للأونر)","تحذير":"إعطاء تحذير لحد (للمودز)","تحذيرات":"عرض تحذيرات حد (للمودز)","برا":"مسح تحذيرات حد (للمودز)","بان":"باند من السيرفر (للمودز)","انبان":"فك الباند (للمودز)","هش":"إسكات حد مؤقتاً (للمودز)","انهش":"فك الإسكات (للمودز)","رول":"إعطاء رول لحد (للمودز)","انرول":"إزالة رول من حد (للمودز)","خد":"إعطاء رول لحد (للمودز)","سمي":"تغيير اسم حد في السيرفر (للمودز)","ملط":"سحب رولات الإدمن من حد (للمودز)","مسح":"مسح رسايل من الشات (للمودز)","اشعارات":"ملخص يومك على الخاص كل ليلة","اتمسحت":"آخر رسالة اتمسحت من الشات","مساعدة":"كل الأوامر وشرحها","تلميح":"تلميح للبورصة (بيحتاج مهارة)","هارد":"باند مع مسح رسايله (للمودز)","ايدي":"معلومات وايدي حد (للأونر)","امان":"سجل نظام الأمان ضد الريدات (للأونر)","اعتراف":"كتابة اعتراف من غير اسمك","مين":"معرفة صاحب اعتراف (للأونر)","ستريك":"عداد الستريك بتاعك","sc":"مسح الرسايل المحفوظة من الروم (للأونر)"};
 function renderCmds(al, cmds){
   const sig = JSON.stringify([cmds||[], al||{}]);
   if(sig === _cmdSig) return;
@@ -312,7 +315,7 @@ function renderCmds(al, cmds){
   const rev = {}; Object.keys(al||{}).forEach(k=>{ (rev[al[k]] = rev[al[k]]||[]).push(k); });
   document.getElementById('cmdlist').innerHTML = (cmds||[]).map(c=>{
     const als = (rev[c]||[]).map(a=>`<span class="alichip">${esc(a)} <b data-del="${esc(a)}" title="دوس تشيل الاسم ده">×</b></span>`).join('');
-    return `<div class="cmdrow" data-n="${esc(c)}"><span class="cname"><i>.</i><span>${esc(c)}</span></span><div class="al">${als}</div><div class="ir"><input placeholder="اسم جديد"><button data-c="${esc(c)}">انسخ</button></div></div>`;
+    return `<div class="cmdrow" data-n="${esc(c)}"><span class="cname"><i>.</i><span>${esc(c)}</span></span><div class="cdesc">${esc(CMD_DESC[c]||'')}</div><div class="al">${als}</div><div class="ir"><input placeholder="اسم جديد"><button data-c="${esc(c)}">انسخ</button></div></div>`;
   }).join('') || '<div class="none">جاري التحميل...</div>';
 }
 document.getElementById('cmdsearch').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#cmdlist .cmdrow').forEach(r=>{r.style.display=(!q||r.dataset.n.includes(q))?'':'none'})};
