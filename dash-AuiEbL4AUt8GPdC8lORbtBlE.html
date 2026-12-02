@@ -298,7 +298,7 @@ async function tick(){
       gs.value=cur; const sg=d.guilds.find(x=>x.id===cur)||d.guilds[0];
       if(sg){ {const pi=document.getElementById('pimg'); if(sg.icon){pi.src=sg.icon;pi.style.display='';}else pi.style.display='none';} const prim=d.guilds[0];
         const nt=document.getElementById('gnote');
-        if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='ده سيرفر تاني: بنعرض بياناته الأساسية بس. الاقتصاد والإشراف والاعترافات لسه خاصة بسيرفر '+prim.name;
+        if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='ده سيرفر تاني: الإحصائيات فوق خاصة بيه. الاقتصاد والإشراف والاعترافات مشتركة بين كل السيرفرات وهتلاقيها في أماكنها تحت عادي';
           document.getElementById('gname').textContent='لوحة '+sg.name;
           document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
         else nt.style.display='none'; }
