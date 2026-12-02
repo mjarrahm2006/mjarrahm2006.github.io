@@ -134,6 +134,7 @@ async function handleDiscordReturn(){
     const p = new URLSearchParams(location.hash.slice(1));
     const ct = p.get("ct");
     history.replaceState(null, "", location.pathname + location.search);
+    try{ localStorage.setItem("dc_profile", JSON.stringify({n:p.get("dn")||"", a:p.get("av")||""})); }catch(e){}
     if(!ct){ msg(tt("m_discord_fail"), "err"); return true; }
     await auth.signInWithCustomToken(ct);
     msg(tt("m_ok"), "ok");
