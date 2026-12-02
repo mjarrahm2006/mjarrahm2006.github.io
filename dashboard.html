@@ -446,16 +446,18 @@ async function tick(){
     if(d.dating && d.dating.active){ dsec.style.display='';
       document.getElementById('dateinfo').innerHTML = `<div class="row"><span>جاري دلوقتي: ${d.dating.active} ديت</span></div>` + (d.dating.players||[]).map(p=>`<div class="row"><span class="nm">${esc(p)}</span></div>`).join('');
     } else dsec.style.display='none';
-    board('top_lvl', d.top_level||[], r=>'لفل '+fmt(r.lvl));
-    board('top_cash', d.top_cash||[], r=>fmt(r.cash)+' جنيه');
-    board('top_net', d.top_net||[], r=>fmt(r.net)+' جنيه');
-    board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
-    board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
+    const _sg=(d.guilds||[]).find(x=>x.id===(window.selG||(d.guilds[0]&&d.guilds[0].id)))||{}; const T=_sg.tops||d;
+    board('top_lvl', T.top_level||[], r=>'لفل '+fmt(r.lvl));
+    board('top_cash', T.top_cash||[], r=>fmt(r.cash)+' جنيه');
+    board('top_net', T.top_net||[], r=>fmt(r.net)+' جنيه');
+    board('top_msgs', T.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
+    board('top_streak', T.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
-    document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
+    {const ci=(_sg.conf||[]).slice().reverse();
+      document.getElementById('confessions').innerHTML = ci.length ? ('<div class="none" style="color:var(--acc)">🔒 اعترافات السيرفر ده ('+ci.length+') - من غير أسماء</div>'+ci.map(function(c){ return '<div class="confcard"><div class="confhead"><span class="confnum">#'+(c.num||'?')+'</span><span class="vl">'+fmtT(c.ts)+'</span></div><div class="confbody">'+esc(c.text||'')+'</div></div>'; }).join('')) : '<div class="none">مفيش اعترافات في السيرفر ده</div>'; }
     window._d = d;
-    if(window.__fbUser && window.__sup && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
+    rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
@@ -670,7 +672,6 @@ firebase.auth().onAuthStateChanged(function(u){
   window.__fbUser=u;
   window.__sup=!!(u && u.email===SUPER_EMAIL);
   if(u && !window.__sup){ u.getIdTokenResult().then(function(tr){ if(tr.claims && tr.claims.super===true){ window.__sup=true; try{tick();}catch(e){} gateAccess(u); } }).catch(function(){}); }
-  if(window.__sup){ try{ const dd=window._d; const pg=(dd&&dd.guilds&&dd.guilds[0]&&dd.guilds[0].id)||'1577034175473655818'; loadConfessions(pg); }catch(e){} }
   const chip=document.getElementById('uchip');
   if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
