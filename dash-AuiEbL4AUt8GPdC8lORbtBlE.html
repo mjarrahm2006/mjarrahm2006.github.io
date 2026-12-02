@@ -41,7 +41,7 @@ h2{font-size:18px;color:#fff;margin-bottom:10px}
 .ev:first-child{border-top:none}
 .ev .t{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag{border-radius:6px;padding:1px 8px;font-size:11.5px;white-space:nowrap}
-.tag.أمر{background:#3b3f8f;color:#c9cdfb}.tag.مسح{background:#5a2323;color:#f0a8a8}.tag.فلوس{background:#1f4a2c;color:#a4e6b8}.tag.أدمن{background:#5a4a1f;color:#eed9a4}.tag.دخول{background:#23424f;color:#a8d8f0}.tag.ديت{background:#4f2340;color:#f0a8d8}
+.tag.أمر{background:#3b3f8f;color:#c9cdfb}.tag.مسح{background:#5a2323;color:#f0a8a8}.tag.فلوس{background:#1f4a2c;color:#a4e6b8}.tag.أدمن{background:#5a4a1f;color:#eed9a4}.tag.دخول{background:#23424f;color:#a8d8f0}.tag.ديت{background:#4f2340;color:#f0a8d8}.tag.امان{background:#4a1f1f;color:#f0b0b0}
 footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cmdrow{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #222;flex-wrap:wrap}
@@ -94,6 +94,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
     <div class="board"><h3>⭐ أعلى مستويات</h3><div id="top_lvl"></div></div>
     <div class="board"><h3>💵 أغنى كاش</h3><div id="top_cash"></div></div>
     <div class="board"><h3>📊 أعلى ثروة</h3><div id="top_net"></div></div>
+    <div class="board"><h3>✉️ أكثر ناس بتتكلم</h3><div id="top_msgs"></div></div>
   </div>
 </section>
 
@@ -108,7 +109,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 <script>
 const KEY = new URLSearchParams(location.search).get('k') || '';
 let filter = 'الكل';
-const FILTERS = ['الكل','أدمن','مسح','دخول','ديت'];
+const FILTERS = ['الكل','أدمن','مسح','دخول','ديت','امان'];
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
@@ -146,7 +147,7 @@ async function tick(){
       ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', '$'+fmt(d.econ.total_cash)],
       ['🏦 الخزنة', '$'+fmt(d.econ.treasury)],['📊 ثروة اللعبة كلها', '$'+fmt(d.econ.total_net)],
       ['₿ سعر البيتكوين', '$'+fmt(d.econ.btc)],['💱 سعر الدولار', Number(d.econ.egp).toFixed(2)+' جنيه'],
-      ['📈 أسهم متداولة', fmt(d.econ.stocks)],['🛒 حاجات في السوق', fmt(d.econ.items)]
+      ['📈 أسهم متداولة', fmt(d.econ.stocks)],['🛒 حاجات في السوق', fmt(d.econ.items)],['✉️ كل الرسايل', fmt(d.econ.msgs)]
     ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
     const ds = document.getElementById('discsec');
     if(d.discounts && d.discounts.length){ ds.style.display='';
@@ -159,6 +160,7 @@ async function tick(){
     board('top_lvl', d.top_level||[], r=>'لفل '+fmt(r.lvl));
     board('top_cash', d.top_cash||[], r=>'$'+fmt(r.cash));
     board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
+    board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
