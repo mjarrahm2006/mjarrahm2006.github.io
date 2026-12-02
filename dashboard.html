@@ -383,7 +383,7 @@ async function getSnap(){
   let u=firebase.auth().currentUser;
   if(!u){ if(!window.__authReady) window.__authReady=new Promise(function(res){ const un=firebase.auth().onAuthStateChanged(function(x){un();res(x)}); });
     await window.__authReady; u=firebase.auth().currentUser; }
-  if(!u) throw 0;
+  if(!u) throw 'noauth';
   const doc=await firebase.firestore().collection('conf').doc('_snap').get();
   if(!doc.exists) throw 0;
   return JSON.parse(doc.data().j);
@@ -391,7 +391,7 @@ async function getSnap(){
 async function tick(){
   try{
     const d = await getSnap();
-    if(!d.ts || (Date.now()/1000 - d.ts) > 360) throw 0;
+    if(!d.ts || (Date.now()/1000 - d.ts) > 600) throw 0;
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
@@ -430,7 +430,7 @@ async function tick(){
         const f=h[0][1], l=h[h.length-1][1], pc=f?((l-f)/f*100):0; document.getElementById('ecochg').textContent='التغير من أول قياس: '+(pc>=0?'+':'')+pc.toFixed(1)+'% (القياس كل نص ساعة، الرسم بيكبر مع الوقت)'; }
       else { ch.innerHTML=''; document.getElementById('ecochg').textContent='الرسم هيظهر بعد قياسين (كل نص ساعة).'; } }
     {const eu=window.__fbUser; const es=document.getElementById('editsec');
-      if(eu&&eu.email===SUPER_EMAIL){ es.style.display='';
+      if(eu&&window.__sup){ es.style.display='';
         document.getElementById('ed_log').innerHTML=(d.audit&&d.audit.length)?d.audit.map(a=>'<div class="ev"><span class="t">'+fmtT(a.ts)+'</span><span class="tag">'+esc(a.what)+'</span><span>'+esc(String(a.target))+': '+fmt(a.before)+' ← '+fmt(a.after)+'</span></div>').join(''):'<div class="empty">مفيش تعديلات لسه</div>';
       } else es.style.display='none'; }
     const ds = document.getElementById('discsec');
@@ -450,11 +450,13 @@ async function tick(){
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
     window._d = d;
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
+    if(window.__fbUser && window.__sup && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
-  }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; const mm=document.getElementById('maint'); if(mm) mm.style.display='flex'; }
+  }catch(e){ const mm=document.getElementById('maint');
+    if(e==='noauth' || (e&&e.code==='permission-denied')){ document.getElementById('ago').innerHTML='🔒 سجل دخول بحساب جوجل بتاع المالك من <a href="login.html" style="color:var(--acc)">صفحة الدخول</a>'; if(mm) mm.style.display='none'; }
+    else { document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; if(mm) mm.style.display='flex'; } }
 }
 let _cmdSig = '';
 const CMD_DESC = {"قفل":"قفل الروم اللي انت فيه (كتابة)، و«قفل السيرفر» بيقفل كل حاجة","فتح":"فتح الروم اللي انت فيه، و«فتح السيرفر» بيرجع كل حاجة","بانك":"القايمة الرئيسية للبنك بالأزرار","تحويل":"تحويل فلوس لحد (رسوم 5% بتروح للخزنة)","تبرع":"تبرّع بفلوس لخزنة السيرفر","بورصة":"أسعار الأسهم والذهب والبيتكوين","سوق":"كل الحاجات اللي تقدر تشتريها","شراء":"شراء سهم أو حاجة من السوق","صرف":"تحويل بين الجنيه والدولار","محفظة":"أسهمك وممتلكاتك","قمار":"قامر بأي مبلغ","نهب":"اسرق فلوس من حد","راتب":"مرتبك ودخل ممتلكاتك كل 24 ساعة","وظايف":"الوظايف المتاحة حسب مستواك","مهارات":"مهاراتك اللي اتفتحت بالمستوى","تفعيل":"تغيير المهارة الشغالة","توب":"أغنى اللاعبين","مستوى":"مستواك في الشات","مستويات":"أعلى المستويات","فلوس":"إعطاء فلوس للاعب (للأونر)","خزنة":"رصيد الخزنة والدفع منها (للأونر)","خصم":"خصم على قسم أو لشخص معين (للأونر)","سعر":"تغيير سعر سهم أو معدن (للأونر)","لفل":"ضبط مستوى لاعب (للأونر)","تصفير":"مسح حاجات لاعب من غير فلوس (للأونر)","ترجيع":"ترجيع آخر حاجة اتمسحت (للأونر)","شات":"شاتات البوت الخاصة (للأونر)","ديت":"مين بيلعب ديت دلوقتي (للأونر)","ابعت":"إرسال رسالة خاصة لحد (للأونر)","موقع":"لينك موقع البوت (للأونر)","تحذير":"إعطاء تحذير لحد (للمودز)","تحذيرات":"عرض تحذيرات حد (للمودز)","برا":"مسح تحذيرات حد (للمودز)","بان":"باند من السيرفر (للمودز)","انبان":"فك الباند (للمودز)","هش":"إسكات حد مؤقتاً (للمودز)","انهش":"فك الإسكات (للمودز)","رول":"إعطاء رول لحد (للمودز)","انرول":"إزالة رول من حد (للمودز)","خد":"إعطاء رول لحد (للمودز)","سمي":"تغيير اسم حد في السيرفر (للمودز)","ملط":"سحب رولات الإدمن من حد (للمودز)","مسح":"مسح رسايل من الشات (للمودز)","اشعارات":"ملخص يومك على الخاص كل ليلة","اتمسحت":"آخر رسالة اتمسحت من الشات","مساعدة":"كل الأوامر وشرحها","تلميح":"تلميح للبورصة (بيحتاج مهارة)","هارد":"باند مع مسح رسايله (للمودز)","ايدي":"معلومات وايدي حد (للأونر)","امان":"سجل نظام الأمان ضد الريدات (للأونر)","اعتراف":"كتابة اعتراف من غير اسمك","ستريك":"عداد الستريك بتاعك","درع":"شراء درع ستريك يستر يوم غياب (250k كاش)","sc":"مسح الرسايل المحفوظة من الروم (للأونر)"};
@@ -483,7 +485,7 @@ document.getElementById('cmdlist').onclick = e => {
   if(!n){ inp.focus(); return; }
   copyTxt('.رينام ' + n + ' ' + c, e.target);
 };
-tick(); setInterval(tick, 60000);
+setTimeout(tick,50); setInterval(tick, 60000);
 
 document.getElementById('modlist').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
@@ -623,7 +625,7 @@ function loadConfessions(gid){
 function showGate(t,sub){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; }
 function hideGate(){ const g=document.getElementById('gate'); if(g) g.style.display='none'; }
 async function gateAccess(u){
-  if(u && u.email===SUPER_EMAIL) return hideGate();
+  if(u && (u.email===SUPER_EMAIL || window.__sup)) return hideGate();
   if(u){
     try{
       const tr=await u.getIdTokenResult();
@@ -647,7 +649,7 @@ async function gateAccess(u){
 document.addEventListener('click',function(e){
   if(!e.target||e.target.id!=='ed_go') return;
   const u=window.__fbUser, st=document.getElementById('ed_st');
-  if(!u||u.email!==SUPER_EMAIL){ st.textContent='للسوبر أدمن بس'; return; }
+  if(!u||!window.__sup){ st.textContent='للسوبر أدمن بس'; return; }
   const op=document.getElementById('ed_op').value, mode=document.getElementById('ed_mode').value, tg=document.getElementById('ed_target').value.trim(), amt=document.getElementById('ed_amt').value;
   if(op!=='treasury'&&!tg){ st.textContent='اكتب اللاعب أو الرمز'; return; }
   if(amt===''||Number(amt)<0){ st.textContent='اكتب مبلغ صح'; return; }
@@ -661,7 +663,9 @@ document.addEventListener('click',function(e){
 });
 firebase.auth().onAuthStateChanged(function(u){
   window.__fbUser=u;
-  if(u && u.email===SUPER_EMAIL){ try{ const dd=window._d; const pg=(dd&&dd.guilds&&dd.guilds[0]&&dd.guilds[0].id)||'1577034175473655818'; loadConfessions(pg); }catch(e){} }
+  window.__sup=!!(u && u.email===SUPER_EMAIL);
+  if(u && !window.__sup){ u.getIdTokenResult().then(function(tr){ if(tr.claims && tr.claims.super===true){ window.__sup=true; try{tick();}catch(e){} gateAccess(u); } }).catch(function(){}); }
+  if(window.__sup){ try{ const dd=window._d; const pg=(dd&&dd.guilds&&dd.guilds[0]&&dd.guilds[0].id)||'1577034175473655818'; loadConfessions(pg); }catch(e){} }
   const chip=document.getElementById('uchip');
   if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
