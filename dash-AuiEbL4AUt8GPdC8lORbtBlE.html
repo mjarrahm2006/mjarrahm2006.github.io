@@ -133,6 +133,8 @@ section[data-hide='1']{display:none!important}
   <button class="nav" data-p="eco"><span class="ic">🏦</span><span class="tx">الاقتصاد والمتصدرين</span></button>
   <button class="nav" data-p="cmd"><span class="ic">⚙️</span><span class="tx">الأوامر</span></button>
   <button class="nav" data-p="conf"><span class="ic">🎭</span><span class="tx">الاعترافات</span></button>
+  <button class="nav" data-p="gro"><span class="ic">📊</span><span class="tx">النمو</span></button>
+  <button class="nav" data-p="prot"><span class="ic">🛡️</span><span class="tx">الحماية</span></button>
   <button class="nav" data-p="rr"><span class="ic">🎛️</span><span class="tx">رياكت رولز</span></button>
   <button class="nav" data-p="giv"><span class="ic">🎉</span><span class="tx">قيفاواي</span></button>
   <button class="nav" data-p="acc"><span class="ic">👤</span><span class="tx">الحساب</span></button>
@@ -274,6 +276,20 @@ section[data-hide='1']{display:none!important}
   </div>
 </section>
 
+<section data-p="gro">
+  <h2>📊 نمو السيرفر</h2>
+  <div class="grid" id="growcards"></div>
+  <div style="margin:12px 0"><button class="nav" id="gv_d" onclick="growMode('d')">يومي</button> <button class="nav" id="gv_w" onclick="growMode('w')">أسبوعي</button> <button class="nav" id="gv_m" onclick="growMode('m')">شهري</button></div>
+  <div id="growcharts"></div>
+</section>
+
+<section data-p="prot">
+  <h2>🛡️ نظام الحماية</h2>
+  <div class="note" style="display:block">الحماية شغالة بشكل افتراضي. الأونر والأدمنز والبوت مستثنيين. الإجراءات بتتسجل في روم حماية-لوج.</div>
+  <div id="protlist"></div>
+  <div class="none" id="protst"></div>
+</section>
+
 <section data-p="log">
   <h2>📋 اللوج</h2>
   <div class="chips" id="chips"></div>
@@ -396,7 +412,7 @@ async function tick(){
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
     window._d = d;
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill();
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill(); try{growFill();protFill();}catch(e){console.log(e)};
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
@@ -501,6 +517,38 @@ function rrPost(){ const g=rrGuild(); const st=document.getElementById('rrstatus
   firebase.firestore().collection('panel_requests').add({gid:g.id, cid:cid, text:text, pairs:pairs, uid:window.__fbUser.uid, ts:Date.now(), status:'pending'}).then(function(){
     st.textContent='✅ اتبعت - البانل هيظهر في الروم خلال ثواني'; st.style.color='#2ea043';
   }).catch(function(e){ st.textContent='❌ حصل خطأ: '+e.message; st.style.color='#f85149'; });
+}
+
+window._gm = window._gm || 'd';
+function growMode(m){ window._gm=m; growFill(); }
+function _pct(p){ if(p===null||p===undefined) return '<span style="color:#8b949e">-</span>'; return '<span style="color:'+(p>=0?'#2ea043':'#f85149')+'">'+(p>0?'+':'')+p+'%</span>'; }
+function _chart(title, vals, labels, color){
+  const W=320,H=110,P=6; const mx=Math.max.apply(null, vals.map(v=>v||0).concat([1]));
+  const n=vals.length, bw=(W-2*P)/Math.max(n,1);
+  const bars=vals.map((v,i)=>{ const h=((v||0)/mx)*(H-24); return '<rect x="'+(P+i*bw+1)+'" y="'+(H-14-h)+'" width="'+Math.max(bw-2,1)+'" height="'+h+'" rx="2" fill="'+color+'"/>'; }).join('');
+  const lb='<text x="'+P+'" y="'+(H-2)+'" font-size="9" fill="#8b949e">'+esc(labels[0]||'')+'</text><text x="'+(W-P)+'" y="'+(H-2)+'" font-size="9" fill="#8b949e" text-anchor="end">'+esc(labels[n-1]||'')+'</text><text x="'+(W-P)+'" y="10" font-size="10" fill="#c9d1d9" text-anchor="end">max '+fmt(mx)+'</text>';
+  return '<div class="stat" style="margin-bottom:10px"><div class="l" style="margin-bottom:6px">'+title+'</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;direction:ltr">'+bars+lb+'</svg></div>';
+}
+function growFill(){
+  const g=rrGuild(); const sr=g.series||[]; const wk=g.week||{};
+  if(!sr.length){ return; }
+  const cards=[['👥 الأعضاء','members'],['💬 الرسايل','msgs'],['🎙️ الفويس (دقيقة)','voice'],['🤖 أوامر البوت','cmds']].map(function(x){ const w=wk[x[1]]||{};
+    return '<div class="stat"><div class="v">'+(x[1]==='members'?fmt(w.this):fmt(w.this))+' '+_pct(w.pct)+'</div><div class="l">'+x[0]+' - الأسبوع ده مقابل الفات'+(w.last!==null&&w.last!==undefined?(' ('+fmt(w.last)+')'):'')+'</div></div>'; }).join('');
+  document.getElementById('growcards').innerHTML=cards+'<div class="stat"><div class="v">'+gtxt(g)+'</div><div class="l">📈 تطور الأعضاء 7 أيام</div></div>';
+  let rows=sr, lab=r=>r.d;
+  const m=window._gm;
+  if(m==='w'||m==='m'){ const k=(m==='w'?7:30), out=[]; for(let i=sr.length;i>0;i-=k){ const sl=sr.slice(Math.max(0,i-k),i); out.unshift({d:sl[0].d, members:sl[sl.length-1].members, msgs:sl.reduce((a,r)=>a+r.msgs,0), voice:sl.reduce((a,r)=>a+r.voice,0), cmds:sl.reduce((a,r)=>a+r.cmds,0)}); if(m==='w'&&out.length>=5)break; } rows=out; }
+  document.getElementById('growcharts').innerHTML=_chart('👥 الأعضاء',rows.map(r=>r.members),rows.map(lab),'#58a6ff')+_chart('💬 الرسايل',rows.map(r=>r.msgs),rows.map(lab),'#d6a877')+_chart('🎙️ الفويس (دقيقة)',rows.map(r=>r.voice),rows.map(lab),'#a371f7')+_chart('🤖 استخدام البوت (أوامر)',rows.map(r=>r.cmds),rows.map(lab),'#2ea043');
+}
+const PROT_LBL={spam:'مكافحة السبام',invite:'مكافحة لينكات الدعوات',mention:'مكافحة المنشن الجماعي',raid:'مكافحة الريد (دخول جماعي)',nuke:'مكافحة التخريب (حذف رومات/رولات/بان جماعي)'};
+function protFill(){
+  const g=rrGuild(); const p=g.prot||{}; const el=document.getElementById('protlist'); if(!el) return;
+  el.innerHTML=Object.keys(PROT_LBL).map(function(k){ const on=p[k]!==false; return '<div class="row"><span class="nm">'+PROT_LBL[k]+'</span><button class="nav" style="min-width:90px" onclick="protSet(\''+k+'\','+(on?'false':'true')+')">'+(on?'✅ شغال':'⛔ مقفول')+'</button></div>'; }).join('');
+}
+function protSet(k,v){
+  const g=rrGuild(); const st=document.getElementById('protst');
+  if(!window.__fbUser||!g.id){ return; }
+  firebase.firestore().collection('panel_requests').add({type:'prot', gid:g.id, key:k, val:v, uid:window.__fbUser.uid, ts:Date.now(), status:'pending'}).then(function(){ st.textContent='✅ اتبعت، هيتغير خلال ثواني'; st.style.color='#2ea043'; }).catch(function(e){ st.textContent='❌ '+e.message; st.style.color='#f85149'; });
 }
 function loadConfessions(gid){
   firebase.firestore().collection('conf').doc(gid).get().then(function(doc){
