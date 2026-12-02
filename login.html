@@ -58,6 +58,7 @@ input:focus{outline:none;border-color:var(--acc)}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",
@@ -84,7 +85,24 @@ function errAr(code){
   const m = {"auth/invalid-email":"الإيميل مش مظبوط","auth/user-not-found":"مفيش حساب بالإيميل ده","auth/wrong-password":"كلمة السر غلط","auth/email-already-in-use":"الإيميل ده متسجل بيه حساب","auth/weak-password":"كلمة السر لازم 6 حروف على الأقل","auth/invalid-credential":"الإيميل أو كلمة السر غلط","auth/popup-closed-by-user":"اتقفلت نافذة جوجل قبل ما تخلص","auth/too-many-requests":"محاولات كتير، استنى شوية"};
   return m[code] || ("حصل خطأ: " + code);
 }
-function go(){ location.href = DASH; }
+const SUPER_EMAIL = "mjarrahm2006@gmail.com";
+async function canSee(u){
+  if(!u) return false;
+  if(u.email === SUPER_EMAIL) return true;
+  try{
+    const r = await fetch("data.json?ts=" + Date.now(), {cache:"no-store"});
+    const d = await r.json();
+    const gid = d.server && d.server.id;
+    if(!gid) return false;
+    const doc = await firebase.firestore().collection("servers").doc(String(gid)).get();
+    return doc.exists && doc.data().owner_uid === u.uid;
+  }catch(e){ return false; }
+}
+async function go(){
+  const u = auth.currentUser;
+  if(await canSee(u)){ location.href = DASH; return; }
+  msg("✅ الحساب شغال، بس مفيش سيرفرات مربوطة بيه لسه. لو عندك سيرفر عليه البوت، ادخل بزرار ديسكورد فوق عشان يتربط أوتوماتيك ويظهرلك.", "err");
+}
 
 function discordLogin(){
   const api = botApi();
