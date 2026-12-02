@@ -44,7 +44,7 @@ h2{font-size:18px;color:#fff;margin-bottom:10px}
 .tag.أمر{background:#3b3f8f;color:#c9cdfb}.tag.مسح{background:#5a2323;color:#f0a8a8}.tag.فلوس{background:#1f4a2c;color:#a4e6b8}.tag.أدمن{background:#5a4a1f;color:#eed9a4}.tag.دخول{background:#23424f;color:#a8d8f0}.tag.ديت{background:#4f2340;color:#f0a8d8}
 footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.rename input{flex:1;min-width:120px;background:#1a1b1e;border:1px solid #333;border-radius:8px;color:#eee;padding:8px;font-family:inherit}
+.rename input,.rename select{flex:1;min-width:120px;background:#1a1b1e;border:1px solid #333;border-radius:8px;color:#eee;padding:8px;font-family:inherit}
 .rename button{background:#5865F2;border:0;border-radius:8px;color:#fff;padding:8px 14px;cursor:pointer;font-family:inherit}
 .hint{color:#888;font-size:12px;margin-top:6px}
 </style>
@@ -81,11 +81,16 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
   <h2>⚙️ أسماء الأوامر</h2>
   <div id="aliases" class="board"></div>
   <div class="rename">
-    <input id="rn_new" placeholder="الاسم الجديد (مثال: امسح)">
-    <input id="rn_canon" placeholder="الأمر الأصلي (مثال: مسح)">
-    <button id="rn_btn">انسخ أمر التعديل</button>
+    <select id="rn_sel"></select>
+    <input id="rn_new" placeholder="الاسم الجديد">
+    <button id="rn_btn">انسخ الأمر</button>
   </div>
-  <div class="hint" id="rn_hint">دوس الزرار، وبعدها ابعت اللي اتنسخ في شات البوت (DM) - هو اللي بيحفظ التغيير فعلا</div>
+  <div class="hint" id="rn_hint">اختار الأمر من القايمة، اكتب اسمه الجديد، دوس انسخ، والصق اللي اتنسخ في خاص البوت - هو اللي بيحفظ التغيير فعلا</div>
+  <div class="rename">
+    <select id="rm_sel"></select>
+    <button id="rm_btn">انسخ أمر المسح</button>
+  </div>
+  <div class="hint" id="rm_hint">عايز تشيل اسم بديل موجود؟ اختاره من القايمة دي، دوس انسخ، وابعته في خاص البوت برضه</div>
 </section>
 
 <section>
@@ -160,20 +165,36 @@ async function tick(){
     board('top_cash', d.top_cash||[], r=>'$'+fmt(r.cash));
     board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
     window._log = d.log||[]; renderLog(window._log);
-    renderAliases(d.aliases||{});
+    renderAliases(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
 }
-document.getElementById('rn_btn').onclick = () => {
-  const n = document.getElementById('rn_new').value.trim(), c = document.getElementById('rn_canon').value.trim();
-  if(!n || !c) return;
-  const txt = '.رينام ' + n + ' ' + c;
-  navigator.clipboard.writeText(txt).then(()=>{document.getElementById('rn_hint').textContent='اتنسخ ✅ ابعته للبوت دلوقتي';}).catch(()=>{document.getElementById('rn_hint').textContent=txt;});
-};
-function renderAliases(al){
+function fillSel(sel, items){
+  const cur = sel.value;
+  sel.innerHTML = items.map(x=>`<option value="${esc(x.v)}">${esc(x.t)}</option>`).join('');
+  if(cur && items.some(x=>x.v===cur)) sel.value = cur;
+}
+let _cmds = [];
+function renderAliases(al, cmds){
   const e = document.getElementById('aliases');
   const ks = Object.keys(al||{});
   e.innerHTML = ks.length ? ks.map(k=>`<div class="row"><span class="nm">${esc(k)}</span><span class="vl">${esc(al[k])}</span></div>`).join('') : '<div class="none">مفيش أسماء بدلية لسه</div>';
+  if(cmds && cmds.length) _cmds = cmds;
+  const rev = {}; ks.forEach(k=>{ (rev[al[k]] = rev[al[k]]||[]).push(k); });
+  fillSel(document.getElementById('rn_sel'), _cmds.map(c=>({v:c, t:'.'+c+(rev[c]?(' (اسمه التاني: '+rev[c].join('، ')+')'):'')})));
+  fillSel(document.getElementById('rm_sel'), ks.length ? ks.map(k=>({v:k, t:k+' ← '+al[k]})) : [{v:'', t:'مفيش أسماء بدلية لسه'}]);
 }
+document.getElementById('rn_btn').onclick = () => {
+  const n = document.getElementById('rn_new').value.trim(), c = document.getElementById('rn_sel').value;
+  if(!n || !c) return;
+  const txt = '.رينام ' + n + ' ' + c;
+  navigator.clipboard.writeText(txt).then(()=>{document.getElementById('rn_hint').textContent='اتنسخ ✅ الصقه في خاص البوت';}).catch(()=>{document.getElementById('rn_hint').textContent=txt;});
+};
+document.getElementById('rm_btn').onclick = () => {
+  const k = document.getElementById('rm_sel').value;
+  if(!k) return;
+  const txt = '.رينام شيل ' + k;
+  navigator.clipboard.writeText(txt).then(()=>{document.getElementById('rm_hint').textContent='اتنسخ ✅ الصقه في خاص البوت';}).catch(()=>{document.getElementById('rm_hint').textContent=txt;});
+};
 tick(); setInterval(tick, 60000);
 </script>
 </body>
