@@ -374,9 +374,9 @@ async function tick(){
       document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px">${x.icon?`<img src="${x.icon}" style="width:44px;height:44px;border-radius:14px;object-fit:cover">`:''}<span>${esc(x.name)}</span></div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
     }
     document.getElementById('ecostats').innerHTML = [
-      ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', '$'+fmt(d.econ.total_cash)],
-      ['🏦 الخزنة', '$'+fmt(d.econ.treasury)],['📊 ثروة اللعبة كلها', '$'+fmt(d.econ.total_net)],
-      ['₿ سعر البيتكوين', '$'+fmt(d.econ.btc)],['💱 سعر الدولار', Number(d.econ.egp).toFixed(2)+' جنيه'],
+      ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', fmt(d.econ.total_cash)+' جنيه'],
+      ['🏦 الخزنة', fmt(d.econ.treasury)+' جنيه'],['📊 ثروة اللعبة كلها', fmt(d.econ.total_net)+' جنيه'],
+      ['₿ سعر البيتكوين', fmt(d.econ.btc)+' جنيه'],['💱 سعر الدولار', Number(d.econ.egp).toFixed(2)+' جنيه'],
       ['📈 أسهم متداولة', fmt(d.econ.stocks)],['🛒 حاجات في السوق', fmt(d.econ.items)],['✉️ كل الرسايل', fmt(d.econ.msgs)]
     ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
     const ds = document.getElementById('discsec');
@@ -388,8 +388,8 @@ async function tick(){
       document.getElementById('dateinfo').innerHTML = `<div class="row"><span>جاري دلوقتي: ${d.dating.active} ديت</span></div>` + (d.dating.players||[]).map(p=>`<div class="row"><span class="nm">${esc(p)}</span></div>`).join('');
     } else dsec.style.display='none';
     board('top_lvl', d.top_level||[], r=>'لفل '+fmt(r.lvl));
-    board('top_cash', d.top_cash||[], r=>'$'+fmt(r.cash));
-    board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
+    board('top_cash', d.top_cash||[], r=>fmt(r.cash)+' جنيه');
+    board('top_net', d.top_net||[], r=>fmt(r.net)+' جنيه');
     board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
     board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
     const cs = d.confessions||[];
