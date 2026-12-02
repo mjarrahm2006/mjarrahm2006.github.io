@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dash-
+Disallow: /data.json
+Sitemap: https://mjarrahm2006.github.io/sitemap.xml
