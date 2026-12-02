@@ -362,7 +362,8 @@ function renderMod(){
     if(!rows.length) rows = ['<div class="none">لا أخطاء ✅</div>'];
   }
   else if(modTab==='backups'){
-    const bl = d.backups||[];
+    const _sgb=(d.guilds||[]).find(x=>x.id===(window.selG||(d.guilds[0]&&d.guilds[0].id)))||{};
+    const bl = _sgb.backups||[];
     document.getElementById('modlist').innerHTML = `<div class="cmdrow"><span class="cname">💾 نسخ احتياطي دلوقتي</span><button id="bk_now">انسخ الأمر</button></div>`
       + (bl.length ? bl.map((b,i)=>`<div class="cmdrow"><span class="nm"><b>${i+1}.</b> ${esc(b.stamp.replace('_',' '))} · ${b.roles} رتبة · ${b.chans} روم · ${b.members} عضو · ${b.bans} باند</span><button data-bk="${i+1}">♻️ استرجاع</button></div>`).join('') : '<div class="none">مفيش نسخ لسه</div>')
       + `<div class="hint">الأزرار بتنسخ الأمر - الصقه في خاص البوت (أونر بس). الاسترجاع بيعرض معاينة الأول وبعدين تأكد بـ «تأكيد»</div>`;
@@ -481,7 +482,7 @@ async function tick(){
     rrFill(); gvFill(); accFill(); try{growFill();protFill();gwFill();}catch(e){console.log(e)};
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
-    renderCmds(d.aliases||{}, d.cmds||[]);
+    renderCmds((_sg&&_sg.aliases)||{}, d.cmds||[]);
   }catch(e){ const mm=document.getElementById('maint');
     if(e==='noauth' || (e&&e.code==='permission-denied')){ document.getElementById('ago').innerHTML='🔒 سجل دخول بحساب جوجل بتاع المالك من <a href="login.html" style="color:var(--acc)">صفحة الدخول</a>'; if(mm) mm.style.display='none'; }
     else { document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; if(mm) mm.style.display='flex'; } }
