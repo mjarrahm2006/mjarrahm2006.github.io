@@ -109,25 +109,22 @@ async function go(){
 function discordLogin(){
   const api = botApi();
   if(!api){ msg("⚠️ لسه متحددش عنوان البوت. المالك يفتح الصفحة دي مع ?bot=رابط-البوت مرة واحدة.", "err"); return; }
-  const red = encodeURIComponent(location.origin + location.pathname);
+  const red = encodeURIComponent(api + "/callback");
   location.href = "https://discord.com/oauth2/authorize?client_id=" + CLIENT_ID + "&response_type=token&redirect_uri=" + red + "&scope=identify+guilds";
 }
 
 async function handleDiscordReturn(){
-  if(!location.hash.includes("access_token=")) return false;
+  if(!location.hash.includes("ct=")) return false;
   busy();
   try{
     const p = new URLSearchParams(location.hash.slice(1));
-    const tok = p.get("access_token");
+    const ct = p.get("ct");
     history.replaceState(null, "", location.pathname + location.search);
-    const api = botApi();
-    const r = await fetch(api + "/api/discord_auth", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({token: tok})});
-    const d = await r.json();
-    if(!r.ok){ msg("❌ " + (d.error === "invalid token" ? "توكن ديسكورد مش صالح" : "مشكلة في السيرفر، جرب تاني"), "err"); return true; }
-    await auth.signInWithCustomToken(d.custom_token);
-    msg("✅ تمام يا " + d.name + "! بتحوّلك...", "ok");
+    if(!ct){ msg("❌ مشكلة في تسجيل الدخول، جرب تاني", "err"); return true; }
+    await auth.signInWithCustomToken(ct);
+    msg("✅ تمام! بتحوّلك...", "ok");
     setTimeout(go, 800);
-  }catch(e){ msg("❌ مشكلة اتصال بالبوت", "err"); }
+  }catch(e){ msg("❌ مشكلة في تسجيل الدخول، جرب تاني", "err"); }
   return true;
 }
 
@@ -151,7 +148,7 @@ function toggleReg(){
   msg("");
 }
 
-auth.onAuthStateChanged(function(u){ if(u && !location.hash.includes("access_token")){ /* already signed in */ } });
+auth.onAuthStateChanged(function(u){ if(u && !location.hash.includes("ct=")){ /* already signed in */ } });
 handleDiscordReturn();
 </script>
 </body>
