@@ -381,8 +381,9 @@ function loadConfessions(gid){
   }).catch(function(e){ console.log('conf load', e); });
 }
 function showGate(t,sub){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; }
+function hideGate(){ const g=document.getElementById('gate'); if(g) g.style.display='none'; }
 async function gateAccess(u){
-  if(u && u.email===SUPER_EMAIL) return;
+  if(u && u.email===SUPER_EMAIL) return hideGate();
   if(u){
     try{
       const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
@@ -390,7 +391,7 @@ async function gateAccess(u){
       const gid=d.server&&d.server.id;
       if(gid){
         const doc=await firebase.firestore().collection('servers').doc(String(gid)).get();
-        if(doc.exists && doc.data().owner_uid===u.uid) return;
+        if(doc.exists && doc.data().owner_uid===u.uid) return hideGate();
       }
     }catch(e){}
     showGate('مفيش سيرفرات مربوطة بحسابك لسه','لو عندك سيرفر عليه البوت، سجّل دخولك بزرار ديسكورد من صفحة الدخول عشان يتربط أوتوماتيك.');
