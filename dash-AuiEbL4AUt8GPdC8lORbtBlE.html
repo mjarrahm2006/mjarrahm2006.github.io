@@ -95,6 +95,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
     <div class="board"><h3>💵 أغنى كاش</h3><div id="top_cash"></div></div>
     <div class="board"><h3>📊 أعلى ثروة</h3><div id="top_net"></div></div>
     <div class="board"><h3>✉️ أكثر ناس بتتكلم</h3><div id="top_msgs"></div></div>
+    <div class="board"><h3>🔥 أطول ستريك شغال</h3><div id="top_streak"></div></div>
   </div>
 </section>
 
@@ -161,6 +162,7 @@ async function tick(){
     board('top_cash', d.top_cash||[], r=>'$'+fmt(r.cash));
     board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
     board('top_msgs', d.top_msgs||[], r=>fmt(r.msgs)+' رسالة');
+    board('top_streak', d.top_streak||[], r=>'🔥 '+fmt(r.streak)+' يوم');
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
