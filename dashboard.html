@@ -340,7 +340,9 @@ document.getElementById('modchips').onclick = e => {
   renderMod();
 };
 function renderMod(){
-  const d = window._d||{};
+  const d0 = window._d||{};
+  const _g = (d0.guilds||[]).find(x=>x.id===(window.selG||(d0.guilds&&d0.guilds[0]&&d0.guilds[0].id)))||{};
+  const d = Object.assign({}, d0, _g.mod||{});
   let rows = [];
   if(modTab==='bans') rows = (d.bans||[]).map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}${x.reason?(' · '+esc(x.reason)):''}</span><span class="vl">${fmtT(x.ts)}</span></div>`);
   else if(modTab==='mutes') rows = (d.mutes||[]).map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}</span><span class="vl">فاضل ${fmtLeft(x.left)}</span></div>`);
@@ -372,6 +374,9 @@ document.getElementById('chips').onclick = e => {
   renderLog(window._log||[]);
 };
 function renderLog(log){
+  const _d0=window._d||{}; const _gid=window.selG||(_d0.guilds&&_d0.guilds[0]&&_d0.guilds[0].id);
+  const _g0=_d0.guilds&&_d0.guilds[0]&&_d0.guilds[0].id;
+  log = log.filter(e=>(e.gid||_g0)===_gid);
   const L = filter==='الكل' ? log : log.filter(e=>e.type===filter);
   document.getElementById('log').innerHTML = L.length ? L.map(e=>`<div class="ev"><span class="t">${fmtT(e.ts)}</span><span class="tag ${e.type}">${esc(e.type)}</span><span>${esc(e.text)}</span></div>`).join('') : '<div class="none">مفيش أحداث هنا لسه</div>';
 }
