@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول - رغي بوت</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--acc:#5865F2;--grn:#2ea043;--red:#f85149}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;width:100%;max-width:400px;text-align:center}
+h1{font-size:26px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;transition:filter .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn-discord{background:var(--acc);color:#fff}
+.btn-google{background:#fff;color:#222}
+.btn-email{background:var(--grn);color:#fff}
+.divider{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+input{width:100%;padding:11px 12px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:15px}
+input:focus{outline:none;border-color:var(--acc)}
+.switch{margin-top:10px;font-size:13px;color:var(--mut)}
+.switch a{color:var(--acc);cursor:pointer;text-decoration:none}
+.msg{margin-top:14px;font-size:14px;min-height:20px}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--grn)}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--mut);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.home{margin-top:18px;font-size:13px}
+.home a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🎮 رغي بوت</h1>
+  <div class="sub">سجّل دخولك عشان تشوف لوحة سيرفرك</div>
+
+  <button class="btn btn-discord" id="bDiscord" onclick="discordLogin()">
+    <svg width="20" height="15" viewBox="0 0 71 55" fill="#fff"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.4.4a.2.2 0 0 0-.2.1 40.8 40.8 0 0 0-3.6 7.4 54 54 0 0 0-16.2 0A37.4 37.4 0 0 0 21.7.5a.2.2 0 0 0-.2-.1 58.4 58.4 0 0 0-14.7 4.5.2.2 0 0 0-.1.1A59.8 59.8 0 0 0 .1 45.4a.2.2 0 0 0 .1.2 58.7 58.7 0 0 0 17.7 8.9.2.2 0 0 0 .2-.1 42 42 0 0 0 3.6-5.9.2.2 0 0 0-.1-.3 38.7 38.7 0 0 1-5.5-2.6.2.2 0 0 1 0-.4l1.2-1a.2.2 0 0 1 .2 0 41.9 41.9 0 0 0 35.6 0 .2.2 0 0 1 .2 0l1.2 1a.2.2 0 0 1 0 .4 36.3 36.3 0 0 1-5.5 2.6.2.2 0 0 0-.1.3 47.2 47.2 0 0 0 3.6 5.9.2.2 0 0 0 .2.1 58.5 58.5 0 0 0 17.7-9 .2.2 0 0 0 .1-.1c1.6-16.8-2.7-31.4-11.5-40.5a.2.2 0 0 0 0 0zM23.7 37.3c-3.5 0-6.4-3.2-6.4-7.1s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 3.9-2.8 7.1-6.4 7.1zm23.6 0c-3.5 0-6.4-3.2-6.4-7.1s2.9-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 3.9-2.8 7.1-6.4 7.1z"/></svg>
+    الدخول بديسكورد
+  </button>
+
+  <button class="btn btn-google" id="bGoogle" onclick="googleLogin()">
+    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+    الدخول بجوجل
+  </button>
+
+  <div class="divider">أو بالإيميل</div>
+  <input type="email" id="em" placeholder="الإيميل" dir="ltr">
+  <input type="password" id="pw" placeholder="كلمة السر" dir="ltr">
+  <button class="btn btn-email" id="bEmail" onclick="emailLogin()">دخول</button>
+  <div class="switch">لسه معندكش حساب؟ <a onclick="toggleReg()" id="regLnk">اعمل حساب جديد</a></div>
+
+  <div class="msg" id="msg"></div>
+  <div class="home"><a href="./">← رجوع للرئيسية</a></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",
+  authDomain: "ragy-bot-hub.firebaseapp.com",
+  projectId: "ragy-bot-hub",
+  storageBucket: "ragy-bot-hub.firebasestorage.app",
+  messagingSenderId: "1079563338829",
+  appId: "1:1079563338829:web:08f33e6548dc028e13c804"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const CLIENT_ID = "1577034530651512953";
+const DASH = "./dash-AuiEbL4AUt8GPdC8lORbtBlE.html";
+let regMode = false;
+
+function botApi(){
+  const q = new URLSearchParams(location.search);
+  if(q.get("bot")) localStorage.setItem("bot_api", q.get("bot").replace(/\/+$/,""));
+  return localStorage.getItem("bot_api") || "";
+}
+function msg(t, cls){ const el = document.getElementById("msg"); el.className = "msg " + (cls||""); el.innerHTML = t; }
+function busy(){ msg('<span class="spin"></span> لحظة...', ""); }
+function errAr(code){
+  const m = {"auth/invalid-email":"الإيميل مش مظبوط","auth/user-not-found":"مفيش حساب بالإيميل ده","auth/wrong-password":"كلمة السر غلط","auth/email-already-in-use":"الإيميل ده متسجل بيه حساب","auth/weak-password":"كلمة السر لازم 6 حروف على الأقل","auth/invalid-credential":"الإيميل أو كلمة السر غلط","auth/popup-closed-by-user":"اتقفلت نافذة جوجل قبل ما تخلص","auth/too-many-requests":"محاولات كتير، استنى شوية"};
+  return m[code] || ("حصل خطأ: " + code);
+}
+function go(){ location.href = DASH; }
+
+function discordLogin(){
+  const api = botApi();
+  if(!api){ msg("⚠️ لسه متحددش عنوان البوت. المالك يفتح الصفحة دي مع ?bot=رابط-البوت مرة واحدة.", "err"); return; }
+  const red = encodeURIComponent(location.origin + location.pathname);
+  location.href = "https://discord.com/oauth2/authorize?client_id=" + CLIENT_ID + "&response_type=token&redirect_uri=" + red + "&scope=identify+guilds";
+}
+
+async function handleDiscordReturn(){
+  if(!location.hash.includes("access_token=")) return false;
+  busy();
+  try{
+    const p = new URLSearchParams(location.hash.slice(1));
+    const tok = p.get("access_token");
+    history.replaceState(null, "", location.pathname + location.search);
+    const api = botApi();
+    const r = await fetch(api + "/api/discord_auth", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({token: tok})});
+    const d = await r.json();
+    if(!r.ok){ msg("❌ " + (d.error === "invalid token" ? "توكن ديسكورد مش صالح" : "مشكلة في السيرفر، جرب تاني"), "err"); return true; }
+    await auth.signInWithCustomToken(d.custom_token);
+    msg("✅ تمام يا " + d.name + "! بتحوّلك...", "ok");
+    setTimeout(go, 800);
+  }catch(e){ msg("❌ مشكلة اتصال بالبوت", "err"); }
+  return true;
+}
+
+function googleLogin(){
+  busy();
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(){ msg("✅ تمام! بتحوّلك...", "ok"); setTimeout(go, 600); }).catch(function(e){ msg("❌ " + errAr(e.code), "err"); });
+}
+
+function emailLogin(){
+  const em = document.getElementById("em").value.trim(), pw = document.getElementById("pw").value;
+  if(!em || !pw){ msg("اكتب الإيميل وكلمة السر", "err"); return; }
+  busy();
+  const p = regMode ? auth.createUserWithEmailAndPassword(em, pw) : auth.signInWithEmailAndPassword(em, pw);
+  p.then(function(){ msg("✅ " + (regMode ? "اتعمل حسابك!" : "تمام!") + " بتحوّلك...", "ok"); setTimeout(go, 700); }).catch(function(e){ msg("❌ " + errAr(e.code), "err"); });
+}
+
+function toggleReg(){
+  regMode = !regMode;
+  document.getElementById("bEmail").textContent = regMode ? "اعمل الحساب" : "دخول";
+  document.getElementById("regLnk").textContent = regMode ? "عندي حساب أصلاً" : "اعمل حساب جديد";
+  msg("");
+}
+
+auth.onAuthStateChanged(function(u){ if(u && !location.hash.includes("access_token")){ /* already signed in */ } });
+handleDiscordReturn();
+</script>
+</body>
+</html>
