@@ -302,7 +302,7 @@ async function tick(){
           document.getElementById('gname').textContent='لوحة '+sg.name;
           document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
         else nt.style.display='none'; }
-      document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px">${esc(x.name)}</div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
+      document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px">${x.icon?`<img src="${x.icon}" style="width:44px;height:44px;border-radius:14px;object-fit:cover">`:''}<span>${esc(x.name)}</span></div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
     }
     document.getElementById('ecostats').innerHTML = [
       ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', '$'+fmt(d.econ.total_cash)],
