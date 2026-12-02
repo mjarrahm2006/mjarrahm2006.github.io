@@ -407,6 +407,17 @@ async function tick(){
   try{
     const d = await getSnap();
     if(!d.ts || (Date.now()/1000 - d.ts) > 600) throw 0;
+    {const __isSup=!!window.__sup;
+      document.querySelectorAll('.nav[data-p="conf"],.nav[data-p="prot"]').forEach(b=>b.style.display=__isSup?'':'none');
+      if(!__isSup){ try{
+        const u=firebase.auth().currentUser;
+        if(u){
+          const qs=await firebase.firestore().collection('servers').where('owner_uid','==',u.uid).get();
+          const own=new Set(qs.docs.map(x=>String(x.id)));
+          d.guilds=(d.guilds||[]).filter(g=>own.has(String(g.id)));
+          if(d.guilds.length&&d.server){ d.server=Object.assign({},d.server,{name:d.guilds[0].name,icon:d.guilds[0].icon,members:d.guilds[0].members,text_channels:d.guilds[0].text,voice_channels:d.guilds[0].voice,roles:d.guilds[0].roles}); }
+        }
+      }catch(e){} }}
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
