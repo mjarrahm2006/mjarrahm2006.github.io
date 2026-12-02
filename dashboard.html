@@ -430,8 +430,8 @@ async function tick(){
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
-      if(d.server.icon && !(window.__pf&&window.__pf.a)){const im=document.getElementById('gicon');im.src=d.server.icon;im.style.display='';}
-      setHdr();
+      if(d.server.icon){const im=document.getElementById('gicon');im.src=d.server.icon;im.style.display='';}
+      document.getElementById('gname').textContent = 'لوحة ' + d.server.name;
       const pg=(d.guilds&&d.guilds[0])||{};
       document.getElementById('srvstats').innerHTML = [
         ['👥 الأعضاء', fmt(d.server.members)],['💬 رومات كتابة', fmt(d.server.text_channels)],
@@ -447,7 +447,7 @@ async function tick(){
       if(sg){ {const pi=document.getElementById('pimg'); if(sg.icon){pi.src=sg.icon;pi.style.display='';}else pi.style.display='none';} const prim=d.guilds[0];
         const nt=document.getElementById('gnote');
         if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='الإحصائيات والرومات والرولات فوق خاصة بالسيرفر ده. الاقتصاد والخزنة بس اللي مشتركين بين كل السيرفرات';
-          setHdr();
+          document.getElementById('gname').textContent='لوحة '+sg.name;
           document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)],['📈 نسبة تطور السيرفر',gtxt(sg)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
         else nt.style.display='none'; }
       document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px">${x.icon?`<img src="${x.icon}" style="width:44px;height:44px;border-radius:14px;object-fit:cover">`:''}<span>${esc(x.name)}</span></div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
