@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة رغي - Owners Only</title>
+<title>لوحة سهران - Owners Only</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14151a;--bg2:#1c1e26;--bg3:#252833;--line:#2c2f3b;--txt:#e3e5ea;--mut:#8b91a1;--brand:#5865F2;--brand2:#7983f5;--gold:#F5B301;--green:#22C55E;--red:#ED4245;--pink:#EC4899}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6;min-height:100vh}
 .app{display:flex;min-height:100vh}
 .side{width:250px;flex-shrink:0;background:#101116;border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:800;color:#fff;font-size:17px}
-.brand .lg{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#5865F2,#EC4899);display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;color:#fff;font-size:19px;font-family:'Marhey','Segoe UI',Tahoma,sans-serif}
+.brand .lg{width:36px;height:36px;border-radius:12px;object-fit:cover}
 .picker{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .picker img{width:34px;height:34px;border-radius:50%;background:var(--bg3)}
 .picker select{flex:1;min-width:0;background:transparent;color:#fff;border:0;font-family:inherit;font-size:14px;font-weight:700;outline:none;cursor:pointer}
@@ -114,7 +119,7 @@ section[data-hide='1']{display:none!important}
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><div class="lg">🤖</div><span>رغي بوت</span></div>
+  <div class="brand"><img class="lg" src="sahran_avatar.png" alt="سهران"><span>سهران</span></div>
   <div class="picker"><img id="pimg" src="" alt="" style="display:none"><select id="gsel"></select></div>
   <div class="navs"><div class="navh">القائمة</div>
   <button class="nav on" data-p="ov"><span class="ic">🏠</span><span class="tx">نظرة عامة</span></button>
@@ -143,7 +148,7 @@ section[data-hide='1']{display:none!important}
 </div>
 <header>
   <img id="gicon" src="" alt="" style="display:none">
-  <h1 id="gname">لوحة رغي</h1>
+  <h1 id="gname">لوحة التحكم</h1>
   <span class="live"><span class="dot"></span> لايف <span id="ago" style="color:var(--mut)"></span></span><span id="uchip" style="margin-inline-start:auto;font-size:13px"></span>
 </header>
 <div class="hero"><h2 id="herot">أهلاً بيك في لوحة التحكم 👋</h2><p>كل بيانات السيرفر والاقتصاد والإشراف في مكان واحد</p></div>
