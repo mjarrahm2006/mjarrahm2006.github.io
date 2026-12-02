@@ -392,8 +392,9 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
+    window._d = d;
     if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(d.guilds[0].id); } rrFill(); gvFill(); accFill();
-    window._d = d; renderMod();
+    renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; const mm=document.getElementById('maint'); if(mm) mm.style.display='flex'; }
@@ -435,7 +436,7 @@ document.getElementById('modlist').addEventListener('click', e => {
 });
 
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===b));showPage(b.dataset.p)});
-function showPage(p){document.querySelectorAll('section[data-p]').forEach(s=>{if(s.dataset.p===p) s.removeAttribute('data-hide'); else s.dataset.hide='1'});}
+function showPage(p){document.querySelectorAll('section[data-p]').forEach(s=>{if(s.dataset.p===p) s.removeAttribute('data-hide'); else s.dataset.hide='1'});if(p==='rr'&&typeof rrFill==='function')rrFill();if(p==='giv'&&typeof gvFill==='function')gvFill();}
 showPage('ov');
 
 const SUPER_EMAIL='mjarrahm2006@gmail.com';
