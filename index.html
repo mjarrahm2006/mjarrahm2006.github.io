@@ -82,6 +82,12 @@ footer{border-top:1px solid #2c2f3b;padding:24px 0;text-align:center;color:var(-
 </div>
 <div class="wrap">
 
+<section id="top">
+  <h2>🏆 المتصدرين</h2>
+  <p class="sub">أعلى اللاعبين في البوت كله - من كل السيرفرات، بيتحدث لايف</p>
+  <div class="grid" id="topgrid"><p class="sub">بيحمّل...</p></div>
+</section>
+
 <section id="feat">
   <h2>✨ إيه اللي بيعمله؟</h2>
   <p class="sub">كل المميزات في بوت واحد</p>
@@ -143,6 +149,22 @@ footer{border-top:1px solid #2c2f3b;padding:24px 0;text-align:center;color:var(-
 </section>
 
 </div>
+<script>
+fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  var esc=function(s){return String(s==null?'':s).replace(/</g,'&lt;')};
+  var fmt=function(n){return Math.round(Number(n)||0).toLocaleString('en-US')};
+  var board=function(t,rows,f){
+    var h='<div class="card"><h3>'+t+'</h3>';
+    if(!rows||!rows.length) return h+'<p class="sub">لسه مفيش لاعبين</p></div>';
+    return h+rows.slice(0,10).map(function(r,i){return '<div class="cmd"><span>'+(i+1)+'. '+esc(r.name)+'</span><code style="background:none">'+f(r)+'</code></div>'}).join('')+'</div>';
+  };
+  document.getElementById('topgrid').innerHTML =
+    board('💵 أغنى اللاعبين', d.top_net, function(r){return '$'+fmt(r.net)}) +
+    board('💼 أعلى المستويات', d.top_lvl, function(r){return 'لفل '+fmt(r.lvl)}) +
+    board('💬 أكثر رسايل', d.top_msgs, function(r){return fmt(r.msgs)+' رسالة'}) +
+    board('🔥 أطول ستريك', d.top_streak, function(r){return fmt(r.streak)+' يوم'});
+}).catch(function(){var el=document.getElementById('topgrid'); if(el) el.innerHTML='<p class="sub">القايمة مش متاحة دلوقتي</p>';});
+</script>
 <footer>سهران 🌙 - كل الأرقام والفلوس وهمية للعب، مفيش فلوس حقيقية هنا.</footer>
 </body>
 </html>
