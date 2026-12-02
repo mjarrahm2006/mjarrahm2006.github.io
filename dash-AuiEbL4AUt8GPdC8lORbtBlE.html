@@ -129,7 +129,7 @@ section[data-hide='1']{display:none!important}
 <header>
   <img id="gicon" src="" alt="" style="display:none">
   <h1 id="gname">لوحة رغي</h1>
-  <span class="live"><span class="dot"></span> لايف <span id="ago" style="color:var(--mut)"></span></span>
+  <span class="live"><span class="dot"></span> لايف <span id="ago" style="color:var(--mut)"></span></span><span id="uchip" style="margin-inline-start:auto;font-size:13px"></span>
 </header>
 <div class="hero"><h2 id="herot">أهلاً بيك في لوحة التحكم 👋</h2><p>كل بيانات السيرفر والاقتصاد والإشراف في مكان واحد</p></div>
 <div class="note" id="gnote"></div>
@@ -196,6 +196,9 @@ section[data-hide='1']{display:none!important}
 
 <footer>اللوحة دي لأونرز السيرفر بس 🔒 - بتتحدث كل ٥ ثواني</footer>
 </div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const KEY = new URLSearchParams(location.search).get('k') || '';
 let filter = 'الكل';
@@ -301,13 +304,14 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); }
     window._d = d; renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
   }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
 }
 let _cmdSig = '';
-const CMD_DESC = {"بانك":"القايمة الرئيسية للبنك بالأزرار","تحويل":"تحويل فلوس لحد (رسوم 5% بتروح للخزنة)","تبرع":"تبرّع بفلوس لخزنة السيرفر","بورصة":"أسعار الأسهم والذهب والبيتكوين","سوق":"كل الحاجات اللي تقدر تشتريها","شراء":"شراء سهم أو حاجة من السوق","صرف":"تحويل بين الجنيه والدولار","محفظة":"أسهمك وممتلكاتك","قمار":"قامر بأي مبلغ","نهب":"اسرق فلوس من حد","راتب":"مرتبك ودخل ممتلكاتك كل 24 ساعة","وظايف":"الوظايف المتاحة حسب مستواك","مهارات":"مهاراتك اللي اتفتحت بالمستوى","تفعيل":"تغيير المهارة الشغالة","توب":"أغنى اللاعبين","مستوى":"مستواك في الشات","مستويات":"أعلى المستويات","فلوس":"إعطاء فلوس للاعب (للأونر)","خزنة":"رصيد الخزنة والدفع منها (للأونر)","خصم":"خصم على قسم أو لشخص معين (للأونر)","سعر":"تغيير سعر سهم أو معدن (للأونر)","لفل":"ضبط مستوى لاعب (للأونر)","تصفير":"مسح حاجات لاعب من غير فلوس (للأونر)","ترجيع":"ترجيع آخر حاجة اتمسحت (للأونر)","شات":"شاتات البوت الخاصة (للأونر)","ديت":"مين بيلعب ديت دلوقتي (للأونر)","ابعت":"إرسال رسالة خاصة لحد (للأونر)","موقع":"لينك موقع البوت (للأونر)","تحذير":"إعطاء تحذير لحد (للمودز)","تحذيرات":"عرض تحذيرات حد (للمودز)","برا":"مسح تحذيرات حد (للمودز)","بان":"باند من السيرفر (للمودز)","انبان":"فك الباند (للمودز)","هش":"إسكات حد مؤقتاً (للمودز)","انهش":"فك الإسكات (للمودز)","رول":"إعطاء رول لحد (للمودز)","انرول":"إزالة رول من حد (للمودز)","خد":"إعطاء رول لحد (للمودز)","سمي":"تغيير اسم حد في السيرفر (للمودز)","ملط":"سحب رولات الإدمن من حد (للمودز)","مسح":"مسح رسايل من الشات (للمودز)","اشعارات":"ملخص يومك على الخاص كل ليلة","اتمسحت":"آخر رسالة اتمسحت من الشات","مساعدة":"كل الأوامر وشرحها","تلميح":"تلميح للبورصة (بيحتاج مهارة)","هارد":"باند مع مسح رسايله (للمودز)","ايدي":"معلومات وايدي حد (للأونر)","امان":"سجل نظام الأمان ضد الريدات (للأونر)","اعتراف":"كتابة اعتراف من غير اسمك","مين":"معرفة صاحب اعتراف (للمالك بس)","ستريك":"عداد الستريك بتاعك","درع":"شراء درع ستريك يستر يوم غياب (250k كاش)","sc":"مسح الرسايل المحفوظة من الروم (للأونر)"};
+const CMD_DESC = {"بانك":"القايمة الرئيسية للبنك بالأزرار","تحويل":"تحويل فلوس لحد (رسوم 5% بتروح للخزنة)","تبرع":"تبرّع بفلوس لخزنة السيرفر","بورصة":"أسعار الأسهم والذهب والبيتكوين","سوق":"كل الحاجات اللي تقدر تشتريها","شراء":"شراء سهم أو حاجة من السوق","صرف":"تحويل بين الجنيه والدولار","محفظة":"أسهمك وممتلكاتك","قمار":"قامر بأي مبلغ","نهب":"اسرق فلوس من حد","راتب":"مرتبك ودخل ممتلكاتك كل 24 ساعة","وظايف":"الوظايف المتاحة حسب مستواك","مهارات":"مهاراتك اللي اتفتحت بالمستوى","تفعيل":"تغيير المهارة الشغالة","توب":"أغنى اللاعبين","مستوى":"مستواك في الشات","مستويات":"أعلى المستويات","فلوس":"إعطاء فلوس للاعب (للأونر)","خزنة":"رصيد الخزنة والدفع منها (للأونر)","خصم":"خصم على قسم أو لشخص معين (للأونر)","سعر":"تغيير سعر سهم أو معدن (للأونر)","لفل":"ضبط مستوى لاعب (للأونر)","تصفير":"مسح حاجات لاعب من غير فلوس (للأونر)","ترجيع":"ترجيع آخر حاجة اتمسحت (للأونر)","شات":"شاتات البوت الخاصة (للأونر)","ديت":"مين بيلعب ديت دلوقتي (للأونر)","ابعت":"إرسال رسالة خاصة لحد (للأونر)","موقع":"لينك موقع البوت (للأونر)","تحذير":"إعطاء تحذير لحد (للمودز)","تحذيرات":"عرض تحذيرات حد (للمودز)","برا":"مسح تحذيرات حد (للمودز)","بان":"باند من السيرفر (للمودز)","انبان":"فك الباند (للمودز)","هش":"إسكات حد مؤقتاً (للمودز)","انهش":"فك الإسكات (للمودز)","رول":"إعطاء رول لحد (للمودز)","انرول":"إزالة رول من حد (للمودز)","خد":"إعطاء رول لحد (للمودز)","سمي":"تغيير اسم حد في السيرفر (للمودز)","ملط":"سحب رولات الإدمن من حد (للمودز)","مسح":"مسح رسايل من الشات (للمودز)","اشعارات":"ملخص يومك على الخاص كل ليلة","اتمسحت":"آخر رسالة اتمسحت من الشات","مساعدة":"كل الأوامر وشرحها","تلميح":"تلميح للبورصة (بيحتاج مهارة)","هارد":"باند مع مسح رسايله (للمودز)","ايدي":"معلومات وايدي حد (للأونر)","امان":"سجل نظام الأمان ضد الريدات (للأونر)","اعتراف":"كتابة اعتراف من غير اسمك","ستريك":"عداد الستريك بتاعك","درع":"شراء درع ستريك يستر يوم غياب (250k كاش)","sc":"مسح الرسايل المحفوظة من الروم (للأونر)"};
 function renderCmds(al, cmds){
   const sig = JSON.stringify([cmds||[], al||{}]);
   if(sig === _cmdSig) return;
@@ -345,6 +349,27 @@ document.getElementById('modlist').addEventListener('click', e => {
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===b));showPage(b.dataset.p)});
 function showPage(p){document.querySelectorAll('section[data-p]').forEach(s=>{if(s.dataset.p===p) s.removeAttribute('data-hide'); else s.dataset.hide='1'});}
 showPage('ov');
+
+const SUPER_EMAIL='mjarrahm2006@gmail.com';
+firebase.initializeApp({apiKey:"AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",authDomain:"ragy-bot-hub.firebaseapp.com",projectId:"ragy-bot-hub",storageBucket:"ragy-bot-hub.firebasestorage.app",messagingSenderId:"1079563338829",appId:"1:1079563338829:web:08f33e6548dc028e13c804"});
+function loadConfessions(gid){
+  firebase.firestore().collection('conf').doc(gid).get().then(function(doc){
+    if(!doc.exists) return;
+    const items=(doc.data().items||[]).slice().reverse();
+    const el=document.getElementById('confessions');
+    if(!items.length) return;
+    el.innerHTML='<div class="none" style="color:var(--acc)">👑 ده ظاهر ليك انت بس كسوبر أدمن</div>'+items.map(function(c){
+      return '<div class="none" style="text-align:right;border-inline-start:3px solid var(--acc)"><b>اعتراف #'+(c.num||'?')+'</b><br>'+(c.text||'').replace(/</g,'&lt;')+'</div>';
+    }).join('');
+  }).catch(function(e){ console.log('conf load', e); });
+}
+firebase.auth().onAuthStateChanged(function(u){
+  window.__fbUser=u;
+  const chip=document.getElementById('uchip');
+  if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
+    const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
+  } else { chip.innerHTML='<a href="login.html" style="color:var(--acc)">دخول</a>'; }
+});
 </script>
 </body>
 </html>
