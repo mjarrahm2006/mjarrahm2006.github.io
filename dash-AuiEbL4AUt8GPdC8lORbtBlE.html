@@ -5,106 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة رغي - Owners Only</title>
 <style>
-:root{--bg:#1e1f22;--bg2:#2b2d31;--bg3:#313338;--txt:#dbdee1;--mut:#949ba4;--brand:#5865F2;--gold:#F5B301;--green:#22C55E;--red:#ED4245;--pink:#EC4899}
+:root{--bg:#14151a;--bg2:#1c1e26;--bg3:#252833;--line:#2c2f3b;--txt:#e3e5ea;--mut:#8b91a1;--brand:#5865F2;--brand2:#7983f5;--gold:#F5B301;--green:#22C55E;--red:#ED4245;--pink:#EC4899}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6}
-.wrap{max-width:1100px;margin:0 auto;padding:0 14px 40px}
-header{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #3f4147;flex-wrap:wrap}
-header img{width:44px;height:44px;border-radius:50%}
-header h1{font-size:20px;color:#fff}
-header .live{margin-inline-start:auto;font-size:13px;color:var(--green);display:flex;align-items:center;gap:6px}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6;min-height:100vh}
+.app{display:flex;min-height:100vh}
+.side{width:250px;flex-shrink:0;background:#101116;border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:800;color:#fff;font-size:17px}
+.brand .lg{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#5865F2,#EC4899);display:flex;align-items:center;justify-content:center;font-size:20px}
+.picker{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.picker img{width:34px;height:34px;border-radius:50%;background:var(--bg3)}
+.picker select{flex:1;min-width:0;background:transparent;color:#fff;border:0;font-family:inherit;font-size:14px;font-weight:700;outline:none;cursor:pointer}
+.picker select option{background:#1c1e26}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--mut);cursor:pointer;font-size:14.5px;border:0;background:transparent;font-family:inherit;text-align:start;width:100%}
+.nav .ic{width:26px;text-align:center;font-size:18px}
+.nav:hover{background:var(--bg2);color:#fff}
+.nav.on{background:linear-gradient(90deg,rgba(88,101,242,.25),rgba(88,101,242,.08));color:#fff;box-shadow:inset 3px 0 0 var(--brand)}
+[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
+.navh{font-size:11px;letter-spacing:1px;color:#5d6273;padding:12px 12px 4px;text-transform:uppercase}
+.main{flex:1;min-width:0}
+.wrap{max-width:1150px;margin:0 auto;padding:0 22px 50px}
+header{display:flex;align-items:center;gap:14px;padding:22px 0 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header img{width:52px;height:52px;border-radius:16px}
+header h1{font-size:22px;color:#fff}
+header .live{margin-inline-start:auto;font-size:13px;color:var(--green);display:flex;align-items:center;gap:6px;background:rgba(34,197,94,.1);padding:5px 12px;border-radius:999px}
+.hero{margin-top:18px;border-radius:18px;padding:22px 24px;background:linear-gradient(120deg,#5865F2 0%,#7b4ff0 55%,#EC4899 120%);color:#fff;box-shadow:0 10px 30px rgba(88,101,242,.25)}
+.hero h2{color:#fff;font-size:20px;margin:0 0 4px}.hero p{opacity:.9;font-size:14px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:p 2s infinite}
 @keyframes p{50%{opacity:.4}}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-top:16px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
-.stat{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:14px}
-.stat .v{font-size:clamp(18px,4vw,24px);font-weight:800;color:#fff}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin-top:14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.15s}
+.stat:hover{border-color:var(--brand);transform:translateY(-2px)}
+.stat .v{font-size:clamp(18px,4vw,26px);font-weight:800;color:#fff}
 .stat .l{font-size:13px;color:var(--mut)}
-section{margin-top:28px}
+section{margin-top:26px}
 h2{font-size:18px;color:#fff;margin-bottom:10px}
-.boards{display:grid;gap:12px;grid-template-columns:1fr}
+.boards{display:grid;gap:14px;grid-template-columns:1fr}
 @media(min-width:760px){.boards{grid-template-columns:1fr 1fr 1fr}}
-.board{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:14px}
+.board{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
 .board h3{font-size:15px;color:var(--gold);margin-bottom:8px}
-.row{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid #3f4147;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid var(--line);font-size:14px}
 .row:first-of-type{border-top:none}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .vl{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rank{display:inline-block;width:22px;color:var(--mut)}
-.disc{background:var(--bg2);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+.disc{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px}
 .none{color:var(--mut);font-size:14px;padding:8px 2px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.chip{background:var(--bg3);border:1px solid #3f4147;color:var(--mut);border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--bg3);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 15px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.log{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:6px 14px;max-height:420px;overflow-y:auto}
-.ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid #3f4147;font-size:13.5px;align-items:baseline}
+.log{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:6px 16px;max-height:520px;overflow-y:auto}
+.ev{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
 .ev:first-child{border-top:none}
 .ev .t{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag{border-radius:6px;padding:1px 8px;font-size:11.5px;white-space:nowrap}
 .tag.أمر{background:#3b3f8f;color:#c9cdfb}.tag.مسح{background:#5a2323;color:#f0a8a8}.tag.فلوس{background:#1f4a2c;color:#a4e6b8}.tag.أدمن{background:#5a4a1f;color:#eed9a4}.tag.دخول{background:#23424f;color:#a8d8f0}.tag.ديت{background:#4f2340;color:#f0a8d8}.tag.امان{background:#4a1f1f;color:#f0b0b0}
-footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
+footer{margin-top:34px;text-align:center;color:var(--mut);font-size:12.5px}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.cmdrow{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #222;flex-wrap:wrap}
+.cmdrow{display:flex;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .cmdrow .cname{font-weight:700;color:#fff;min-width:80px}
-.cmdrow input{flex:1;min-width:100px;background:#1a1b1e;border:1px solid #333;border-radius:8px;color:#eee;padding:6px 8px;font-family:inherit}
-.cmdrow button{background:#5865F2;border:0;border-radius:8px;color:#fff;padding:6px 12px;cursor:pointer;font-family:inherit}
-.alichip{background:#2b2d31;border-radius:6px;padding:3px 8px;font-size:12px;color:#ccc}
+.cmdrow input{flex:1;min-width:100px;background:#101116;border:1px solid var(--line);border-radius:10px;color:#eee;padding:7px 10px;font-family:inherit}
+.cmdrow button,.rename button{background:var(--brand);border:0;border-radius:10px;color:#fff;padding:7px 14px;cursor:pointer;font-family:inherit}
+.alichip{background:var(--bg3);border-radius:6px;padding:3px 8px;font-size:12px;color:#ccc}
 .alichip b{color:#f66;cursor:pointer;margin-right:4px}
-.rename button{background:#5865F2;border:0;border-radius:8px;color:#fff;padding:8px 14px;cursor:pointer;font-family:inherit}
 .hint{color:#888;font-size:12px;margin-top:6px}
+.note{background:rgba(245,179,1,.1);border:1px solid rgba(245,179,1,.4);color:#f3d27a;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13.5px;display:none}
+.top{display:none}
+section[data-hide='1']{display:none!important}
+@media(max-width:820px){.app{flex-direction:column}.side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;gap:4px}.picker{width:100%}.navh{display:none}.nav{width:auto;padding:8px 10px}.nav span.tx{font-size:12.5px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="lg">🤖</div><span>رغي بوت</span></div>
+  <div class="picker"><img id="pimg" src="" alt=""><select id="gsel"></select></div>
+  <div class="navh">القائمة</div>
+  <button class="nav on" data-p="ov"><span class="ic">🏠</span><span class="tx">نظرة عامة</span></button>
+  <button class="nav" data-p="eco"><span class="ic">🏦</span><span class="tx">الاقتصاد والمتصدرين</span></button>
+  <button class="nav" data-p="cmd"><span class="ic">⚙️</span><span class="tx">الأوامر</span></button>
+  <button class="nav" data-p="conf"><span class="ic">🎭</span><span class="tx">الاعترافات</span></button>
+  <button class="nav" data-p="mod"><span class="ic">🛡️</span><span class="tx">الإشراف والنسخ</span></button>
+  <button class="nav" data-p="log"><span class="ic">📋</span><span class="tx">اللوج</span></button>
+</aside>
+<div class="main"><div class="wrap">
 <header>
   <img id="gicon" src="" alt="" style="display:none">
   <h1 id="gname">لوحة رغي</h1>
   <span class="live"><span class="dot"></span> لايف <span id="ago" style="color:var(--mut)"></span></span>
 </header>
+<div class="hero"><h2 id="herot">أهلاً بيك في لوحة التحكم 👋</h2><p>كل بيانات السيرفر والاقتصاد والإشراف في مكان واحد</p></div>
+<div class="note" id="gnote"></div>
 
-<section>
+<section data-p="ov">
   <h2>🖥️ السيرفر</h2>
   <div class="grid" id="srvstats"></div>
 </section>
 
-<section>
+<section data-p="ov">
   <h2>🌐 السيرفرات اللي البوت فيها</h2>
   <div class="grid" id="gcount"></div>
 </section>
 
-<section>
+<section data-p="eco">
   <h2>🏦 الاقتصاد</h2>
   <div class="grid" id="ecostats"></div>
 </section>
 
-<section id="discsec" style="display:none">
+<section data-p="eco" id="discsec" style="display:none">
   <h2>🏷️ الخصومات الشغالة</h2>
   <div id="discs"></div>
 </section>
 
-<section id="datesec" style="display:none">
+<section data-p="ov" id="datesec" style="display:none">
   <h2>💘 ديت شغال دلوقتي</h2>
   <div class="board"><div id="dateinfo"></div></div>
 </section>
 
-<section>
+<section data-p="cmd">
   <h2>⚙️ أسماء الأوامر</h2>
   <div class="hint">زي برو بوت: قايمة بكل الأوامر - اكتب الاسم الجديد جنب الأمر، دوس انسخ، والصقه في خاص البوت. البوت هو اللي بيحفظ التغيير فعلا</div>
   <div id="cmdlist"></div>
 </section>
 
-<section>
+<section data-p="conf">
   <h2>🎭 الاعترافات</h2>
   <div class="board"><div id="confessions"></div></div>
 </section>
 
-<section>
+<section data-p="mod">
   <h2>🛡️ الإشراف</h2>
   <div class="chips" id="modchips"></div>
   <div class="board"><div id="modlist"></div></div>
 </section>
 
-<section>
+<section data-p="eco">
   <h2>🏆 المتصدرين</h2>
   <div class="boards">
     <div class="board"><h3>⭐ أعلى مستويات</h3><div id="top_lvl"></div></div>
@@ -115,14 +150,14 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
   </div>
 </section>
 
-<section>
+<section data-p="log">
   <h2>📋 اللوج</h2>
   <div class="chips" id="chips"></div>
   <div class="log" id="log"></div>
 </section>
 
 <footer>اللوحة دي لأونرز السيرفر بس 🔒 - بتتحدث كل ٥ ثواني</footer>
-</div>
+</div></div></div>
 <script>
 const KEY = new URLSearchParams(location.search).get('k') || '';
 let filter = 'الكل';
@@ -195,6 +230,15 @@ async function tick(){
       ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
     }
     if(d.guilds){
+      const gs=document.getElementById('gsel'); const cur=window.selG||(d.guilds[0]&&d.guilds[0].id);
+      if(gs.options.length!==d.guilds.length){ gs.innerHTML=d.guilds.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''); gs.onchange=()=>{window.selG=gs.value;tick()}; }
+      gs.value=cur; const sg=d.guilds.find(x=>x.id===cur)||d.guilds[0];
+      if(sg){ document.getElementById('pimg').src=sg.icon||''; const prim=d.guilds[0];
+        const nt=document.getElementById('gnote');
+        if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='ده سيرفر تاني: بنعرض بياناته الأساسية بس. الاقتصاد والإشراف والاعترافات لسه خاصة بسيرفر '+prim.name;
+          document.getElementById('gname').textContent='لوحة '+sg.name;
+          document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
+        else nt.style.display='none'; }
       document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px">${esc(x.name)}</div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
     }
     document.getElementById('ecostats').innerHTML = [
@@ -256,6 +300,10 @@ document.getElementById('modlist').addEventListener('click', e => {
   if(!cmd) return;
   (navigator.clipboard?navigator.clipboard.writeText(cmd):Promise.reject()).catch(()=>{}).finally(()=>{ const t=b.textContent; b.textContent='اتنسخ ✓ الصقه في خاص البوت'; setTimeout(()=>b.textContent=t,2500); });
 });
+
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===b));showPage(b.dataset.p)});
+function showPage(p){document.querySelectorAll('section[data-p]').forEach(s=>{if(s.dataset.p===p) s.removeAttribute('data-hide'); else s.dataset.hide='1'});}
+showPage('ov');
 </script>
 </body>
 </html>
