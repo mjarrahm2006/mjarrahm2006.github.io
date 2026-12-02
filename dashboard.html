@@ -380,8 +380,10 @@ function board(id, rows, val){
 }
 function gtxt(g){ if(!g||g.growth7===null||g.growth7===undefined) return 'لسه مفيش بيانات'; const p=g.growth7; return (p>0?'+':'')+p+'%'+(g.growth_abs!==null&&g.growth_abs!==undefined?(' ('+( g.growth_abs>0?'+':'')+g.growth_abs+' عضو)'):'')+' / أسبوع'; }
 async function getSnap(){
-  if(!window.__authReady) window.__authReady=new Promise(function(res){ firebase.auth().onAuthStateChanged(function(u){res(u)}); });
-  const u=await window.__authReady; if(!u) throw 0;
+  let u=firebase.auth().currentUser;
+  if(!u){ if(!window.__authReady) window.__authReady=new Promise(function(res){ const un=firebase.auth().onAuthStateChanged(function(x){un();res(x)}); });
+    await window.__authReady; u=firebase.auth().currentUser; }
+  if(!u) throw 0;
   const doc=await firebase.firestore().collection('conf').doc('_snap').get();
   if(!doc.exists) throw 0;
   return JSON.parse(doc.data().j);
