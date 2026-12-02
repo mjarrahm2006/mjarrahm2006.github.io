@@ -385,7 +385,7 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); } rrFill(); gvFill(); accFill();
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(d.guilds[0].id); } rrFill(); gvFill(); accFill();
     window._d = d; renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
