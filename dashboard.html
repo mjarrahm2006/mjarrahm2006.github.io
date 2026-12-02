@@ -148,6 +148,8 @@ section[data-hide='1']{display:none!important}
     <div style="font-size:56px">🔒</div>
     <h2 style="margin:12px 0 8px" id="gatemsg">الصفحة دي محتاجة تسجيل دخول</h2>
     <p style="color:var(--mut,#8b949e);max-width:340px" id="gatesub"></p>
+    <div id="linkbox" style="margin:16px auto 0;max-width:380px;text-align:right"></div>
+    <a id="gateclose" href="#" onclick="document.getElementById('gate').style.display='none';return false" style="display:none;margin-top:12px;color:var(--mut,#8b949e)">إغلاق</a><br>
     <a id="gatebtn" href="login.html" style="display:inline-block;margin-top:14px;background:#d9a877;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">لصفحة الدخول</a>
   </div>
 </div>
@@ -414,14 +416,13 @@ async function tick(){
       if(!__isSup){ try{
         const u=firebase.auth().currentUser;
         if(u){
-          const qs=await firebase.firestore().collection('servers').where('owner_uid','==',u.uid).get();
-          const own=new Set(qs.docs.map(x=>String(x.id)));
-          try{ const _tr=await u.getIdTokenResult(); ((_tr.claims||{}).tguilds||[]).forEach(x=>own.add(String(x))); }catch(e){}
+          const own=new Set();
+          if(String(u.uid).indexOf('discord:')===0){ try{ const ld=await firebase.firestore().collection('conf').doc('_lk_'+String(u.uid).slice(8)).get(); if(ld.exists){ (JSON.parse(ld.data().j).linked||[]).forEach(x=>own.add(String(x))); } }catch(e){} }
           d.guilds=(d.guilds||[]).filter(g=>own.has(String(g.id)));
           if(d.guilds.length&&d.server){ d.server=Object.assign({},d.server,{name:d.guilds[0].name,icon:d.guilds[0].icon,members:d.guilds[0].members,text_channels:d.guilds[0].text,voice_channels:d.guilds[0].voice,roles:d.guilds[0].roles}); }
         }
       }catch(e){} }
-      if(!__isSup && !(d.guilds&&d.guilds.length)){ window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. لو عندك سيرفر عليه البوت أو معاك رول B.tester، اربط حسابك بزرار ديسكورد.','🔗 ربط بديسكورد'); return; }}
+      if(!__isSup && !(d.guilds&&d.guilds.length)){ window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. اختار السيرفر اللي عايز تربطه (لازم تكون أدمن أو معاك رول B.tester).','🔗 دخول بديسكورد'); lkLoad(); return; }}
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
@@ -679,8 +680,28 @@ function loadConfessions(gid){
     }).join('');
   }).catch(function(e){ console.log('conf load', e); });
 }
+
+function lkEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+async function lkReq(type,gid){ const u=window.__fbUser; if(!u) throw 'noauth'; return firebase.firestore().collection('panel_requests').add({type:type,gid:gid||'',uid:u.uid,ts:Date.now(),status:'pending'}); }
+async function lkWait(ref){ for(let i=0;i<25;i++){ await new Promise(r=>setTimeout(r,1500)); const d=(await ref.get()).data()||{}; if(d.status==='done') return; if(d.status==='error') throw (d.note||'error'); } throw 'timeout'; }
+async function lkLoad(){
+  const box=document.getElementById('linkbox'); if(!box) return;
+  const u=window.__fbUser||firebase.auth().currentUser; window.__fbUser=u;
+  if(!u){ box.innerHTML=''; return; }
+  if(String(u.uid).indexOf('discord:')!==0){ box.innerHTML='<div class="none">الربط بيشتغل بحساب ديسكورد بس - ادخل بزرار ديسكورد</div>'; return; }
+  box.innerHTML='<div class="none">⏳ بجيب السيرفرات اللي تقدر تربطها...</div>';
+  try{
+    await lkWait(await lkReq('linklist'));
+    const doc=await firebase.firestore().collection('conf').doc('_lk_'+String(u.uid).slice(8)).get();
+    const j=JSON.parse((doc.data()||{}).j||'{}'); const el=j.elig||[]; const ln=new Set(j.linked||[]);
+    if(!el.length){ box.innerHTML='<div class="none">مفيش سيرفرات فيها البوت وانت أدمن/مدير فيها أو معاك رول B.tester</div>'; return; }
+    box.innerHTML=el.map(function(g){ const on=ln.has(String(g.id)); return '<div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0"><span class="nm">'+(g.icon?'<img src="'+lkEsc(g.icon)+'" style="width:28px;height:28px;border-radius:8px;vertical-align:middle;margin-left:8px">':'')+lkEsc(g.name)+(g.why==='tester'?' <small style="color:var(--mut)">(تيستر)</small>':'')+'</span><button class="nav" style="min-width:90px" data-lk="'+(on?'unlink':'link')+'" data-gid="'+lkEsc(g.id)+'">'+(on?'⛔ فك الربط':'🔗 ربط')+'</button></div>'; }).join('');
+    box.querySelectorAll('button[data-lk]').forEach(function(b){ b.onclick=async function(){ b.disabled=true; b.textContent='⏳'; try{ await lkWait(await lkReq(b.dataset.lk,b.dataset.gid)); }catch(e){} window.__noAccess=false; await lkLoad(); try{ const lg=document.getElementById('gate'); if(box.querySelector('[data-lk="unlink"]')){ lg.style.display='none'; } }catch(e){} tick(); }; });
+  }catch(e){ box.innerHTML='<div class="none">❌ حصلت مشكلة، جرب تاني</div>'; }
+}
+function openLink(){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent='🔗 ربط السيرفرات'; document.getElementById('gatesub').textContent='السيرفرات اللي انت أدمن/مدير فيها وفيها البوت. اللي بتربطه بس هو اللي بيظهرلك في اللوحة.'; document.getElementById('gateclose').style.display='inline-block'; lkLoad(); }
 function showGate(t,sub,btn){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; const b=document.getElementById('gatebtn'); if(b) b.textContent=btn||'لصفحة الدخول'; }
-function hideGate(){ const g=document.getElementById('gate'); if(g) g.style.display='none'; }
+function hideGate(){ if(window.__noAccess) return; const g=document.getElementById('gate'); if(g) g.style.display='none'; }
 async function gateAccess(u){
   if(u && (u.email===SUPER_EMAIL || window.__sup)) return hideGate();
   if(u){
@@ -698,7 +719,7 @@ async function gateAccess(u){
         if(doc.exists && doc.data().owner_uid===u.uid) return hideGate();
       }
     }catch(e){}
-    window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. لو عندك سيرفر عليه البوت أو معاك رول B.tester، اربط حسابك بزرار ديسكورد.','🔗 ربط بديسكورد');
+    window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. اختار السيرفر اللي عايز تربطه (لازم تكون أدمن أو معاك رول B.tester).','🔗 دخول بديسكورد'); lkLoad();
   } else {
     showGate('الصفحة دي محتاجة تسجيل دخول','سجّل دخولك بجوجل أو ديسكورد أو الإيميل من صفحة الدخول.');
   }
@@ -723,7 +744,7 @@ firebase.auth().onAuthStateChanged(function(u){
   window.__sup=!!(u && u.email===SUPER_EMAIL);
   if(u && !window.__sup){ u.getIdTokenResult().then(function(tr){ if(tr.claims && tr.claims.super===true){ window.__sup=true; try{tick();}catch(e){} gateAccess(u); } }).catch(function(){}); }
   const chip=document.getElementById('uchip');
-  if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
+  if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" onclick="openLink();return false" style="color:var(--acc)">🔗 السيرفرات</a> · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
   } else { chip.innerHTML='<a href="login.html" style="color:var(--acc)">دخول</a>'; }
   gateAccess(u);
