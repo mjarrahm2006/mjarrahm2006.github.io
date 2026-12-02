@@ -74,11 +74,7 @@ const CLIENT_ID = "1577034530651512953";
 const DASH = "./dash-AuiEbL4AUt8GPdC8lORbtBlE.html";
 let regMode = false;
 
-function botApi(){
-  const q = new URLSearchParams(location.search);
-  if(q.get("bot")) localStorage.setItem("bot_api", q.get("bot").replace(/\/+$/,""));
-  return localStorage.getItem("bot_api") || "";
-}
+function botApi(){ return "https://ragy-discord-auth.mjarrahm2006.workers.dev"; }
 function msg(t, cls){ const el = document.getElementById("msg"); el.className = "msg " + (cls||""); el.innerHTML = t; }
 function busy(){ msg('<span class="spin"></span> لحظة...', ""); }
 function errAr(code){
