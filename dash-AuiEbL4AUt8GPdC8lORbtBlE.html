@@ -127,7 +127,7 @@ const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDi
 const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
 const fmtLeft = s => s>=86400 ? Math.floor(s/86400)+' يوم' : (s>=3600 ? Math.floor(s/3600)+' س '+Math.floor((s%3600)/60)+' د' : Math.floor(s/60)+' د');
 let modTab = 'deleted';
-const MOD_TABS = [['deleted','🗑️ المحذوفات'],['bans','🔨 المتبندين'],['mutes','🤐 المكتومين'],['kicks','🥾 المطرودين'],['errors','🚨 الأخطاء'],['bootlog','🟢 سجل التشغيل']];
+const MOD_TABS = [['deleted','🗑️ المحذوفات'],['bans','🔨 المتبندين'],['mutes','🤐 المكتومين'],['kicks','🥾 المطرودين'],['errors','🚨 الأخطاء'],['bootlog','🟢 سجل التشغيل'],['backups','💾 النسخ الاحتياطي']];
 document.getElementById('modchips').innerHTML = MOD_TABS.map(([k,t])=>`<span class="chip${k===modTab?' on':''}" data-k="${k}">${t}</span>`).join('');
 document.getElementById('modchips').onclick = e => {
   const c = e.target.closest('.chip'); if(!c) return;
@@ -144,6 +144,13 @@ function renderMod(){
   else if(modTab==='errors'){
     rows = (d.errors||[]).map(x=>`<div class="row"><span class="nm">${esc(x.text)}</span><span class="vl">${fmtT(x.ts)}</span></div>`);
     if(!rows.length) rows = ['<div class="none">لا أخطاء ✅</div>'];
+  }
+  else if(modTab==='backups'){
+    const bl = d.backups||[];
+    document.getElementById('modlist').innerHTML = `<div class="cmdrow"><span class="cname">💾 نسخ احتياطي دلوقتي</span><button id="bk_now">انسخ الأمر</button></div>`
+      + (bl.length ? bl.map((b,i)=>`<div class="cmdrow"><span class="nm"><b>${i+1}.</b> ${esc(b.stamp.replace('_',' '))} · ${b.roles} رتبة · ${b.chans} روم · ${b.members} عضو · ${b.bans} باند</span><button data-bk="${i+1}">♻️ استرجاع</button></div>`).join('') : '<div class="none">مفيش نسخ لسه</div>')
+      + `<div class="hint">الأزرار بتنسخ الأمر - الصقه في خاص البوت (أونر بس). الاسترجاع بيعرض معاينة الأول وبعدين تأكد بـ «تأكيد»</div>`;
+    return;
   }
   else if(modTab==='bootlog'){
     rows = (d.crashlog||[]).map(l=>`<div class="row"><span class="nm">${esc(l)}</span></div>`);
@@ -234,6 +241,13 @@ document.getElementById('cmdlist').onclick = e => {
   copyTxt('.رينام ' + n + ' ' + c, e.target);
 };
 tick(); setInterval(tick, 60000);
+
+document.getElementById('modlist').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const cmd = b.id==='bk_now' ? '.نسخ' : (b.dataset.bk ? ('.استرجاع '+b.dataset.bk) : null);
+  if(!cmd) return;
+  (navigator.clipboard?navigator.clipboard.writeText(cmd):Promise.reject()).catch(()=>{}).finally(()=>{ const t=b.textContent; b.textContent='اتنسخ ✓ الصقه في خاص البوت'; setTimeout(()=>b.textContent=t,2500); });
+});
 </script>
 </body>
 </html>
