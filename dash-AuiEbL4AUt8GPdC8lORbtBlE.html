@@ -181,6 +181,13 @@ section[data-hide='1']{display:none!important}
   <div class="grid" id="ecostats"></div>
 </section>
 
+<section data-p="eco" id="ecosec">
+  <h2>📊 نظرة على الاقتصاد (التضخم)</h2>
+  <div class="grid" id="ecobreak"></div>
+  <div id="ecochart" style="margin-top:12px"></div>
+  <div id="ecochg" style="color:#a89684;font-size:13px;margin-top:6px"></div>
+</section>
+
 <section data-p="eco" id="discsec" style="display:none">
   <h2>🏷️ الخصومات الشغالة</h2>
   <div id="discs"></div>
@@ -395,6 +402,12 @@ async function tick(){
       ['₿ سعر البيتكوين', fmt(d.econ.btc)+' جنيه'],['💱 سعر الدولار', Number(d.econ.egp).toFixed(2)+' جنيه'],
       ['📈 أسهم متداولة', fmt(d.econ.stocks)],['🛒 حاجات في السوق', fmt(d.econ.items)],['✉️ كل الرسايل', fmt(d.econ.msgs)]
     ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
+    {const e=d.econ, b=e.break||{}; const nm={cash:'💵 كاش',usd:'💱 دولار',stocks:'📈 أسهم',btc:'₿ بيتكوين',metals:'🥇 معادن',assets:'🏠 ممتلكات',treasury:'🏦 الخزنة'};
+      document.getElementById('ecobreak').innerHTML='<div class="stat"><div class="v">'+fmt(e.total_all)+' جنيه</div><div class="l">💰 إجمالي الفلوس في كل السيرفرات</div></div>'+Object.keys(nm).map(k=>'<div class="stat"><div class="v">'+fmt(b[k]||0)+'</div><div class="l">'+nm[k]+(e.total_all?' ('+Math.round((b[k]||0)*100/e.total_all)+'%)':'')+'</div></div>').join('');
+      const h=e.ehist||[]; const ch=document.getElementById('ecochart');
+      if(h.length>=2){ const lab=h.map(r=>{const t=new Date(r[0]*1000);return (t.getMonth()+1)+'/'+t.getDate()+' '+t.getHours()+'h';}); ch.innerHTML=_gold(h.map(r=>r[1]),lab,'');
+        const f=h[0][1], l=h[h.length-1][1], pc=f?((l-f)/f*100):0; document.getElementById('ecochg').textContent='التغير من أول قياس: '+(pc>=0?'+':'')+pc.toFixed(1)+'% (القياس كل نص ساعة، الرسم بيكبر مع الوقت)'; }
+      else { ch.innerHTML=''; document.getElementById('ecochg').textContent='الرسم هيظهر بعد قياسين (كل نص ساعة).'; } }
     const ds = document.getElementById('discsec');
     if(d.discounts && d.discounts.length){ ds.style.display='';
       document.getElementById('discs').innerHTML = d.discounts.map(x=>`<div class="disc">🔥 ${esc(x.who)}: خصم ${x.pct}% على ${esc(x.cat)} ${x.left?('— فاضل '+esc(x.left)):'— مفتوح'}</div>`).join('');
