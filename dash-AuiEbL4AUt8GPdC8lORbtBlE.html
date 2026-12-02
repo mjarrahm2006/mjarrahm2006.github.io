@@ -127,7 +127,7 @@ const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDi
 const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
 const fmtLeft = s => s>=86400 ? Math.floor(s/86400)+' يوم' : (s>=3600 ? Math.floor(s/3600)+' س '+Math.floor((s%3600)/60)+' د' : Math.floor(s/60)+' د');
 let modTab = 'deleted';
-const MOD_TABS = [['deleted','🗑️ المحذوفات'],['bans','🔨 المتبندين'],['mutes','🤐 المكتومين'],['kicks','🥾 المطرودين'],['errors','🚨 الأخطاء']];
+const MOD_TABS = [['deleted','🗑️ المحذوفات'],['bans','🔨 المتبندين'],['mutes','🤐 المكتومين'],['kicks','🥾 المطرودين'],['errors','🚨 الأخطاء'],['bootlog','🟢 سجل التشغيل']];
 document.getElementById('modchips').innerHTML = MOD_TABS.map(([k,t])=>`<span class="chip${k===modTab?' on':''}" data-k="${k}">${t}</span>`).join('');
 document.getElementById('modchips').onclick = e => {
   const c = e.target.closest('.chip'); if(!c) return;
@@ -143,7 +143,11 @@ function renderMod(){
   else if(modTab==='kicks') rows = (d.kicks||[]).map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b>${x.by?(' · '+esc(x.by)):''}</span><span class="vl">${fmtT(x.ts)}</span></div>`);
   else if(modTab==='errors'){
     rows = (d.errors||[]).map(x=>`<div class="row"><span class="nm">${esc(x.text)}</span><span class="vl">${fmtT(x.ts)}</span></div>`);
-    rows = rows.concat((d.crashlog||[]).map(l=>`<div class="row"><span class="nm">${esc(l)}</span></div>`));
+    if(!rows.length) rows = ['<div class="none">لا أخطاء ✅</div>'];
+  }
+  else if(modTab==='bootlog'){
+    rows = (d.crashlog||[]).map(l=>`<div class="row"><span class="nm">${esc(l)}</span></div>`);
+    if(!rows.length) rows = ['<div class="none">لسه مفيش سجل</div>'];
   }
   else rows = (d.deleted||[]).map(x=>`<div class="row"><span class="nm"><b>${esc(x.name)}</b> في #${esc(x.ch)}: ${esc(x.content)}</span><span class="vl">${fmtT(x.ts)}</span></div>`);
   document.getElementById('modlist').innerHTML = rows.length ? rows.join('') : '<div class="none">مفيش</div>';
