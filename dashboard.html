@@ -148,7 +148,7 @@ section[data-hide='1']{display:none!important}
     <div style="font-size:56px">🔒</div>
     <h2 style="margin:12px 0 8px" id="gatemsg">الصفحة دي محتاجة تسجيل دخول</h2>
     <p style="color:var(--mut,#8b949e);max-width:340px" id="gatesub"></p>
-    <a href="login.html" style="display:inline-block;margin-top:14px;background:#d9a877;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">لصفحة الدخول</a>
+    <a id="gatebtn" href="login.html" style="display:inline-block;margin-top:14px;background:#d9a877;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">لصفحة الدخول</a>
   </div>
 </div>
 <div id="maint" style="display:none;position:fixed;inset:0;background:var(--bg,#0d1117);z-index:999;align-items:center;justify-content:center;text-align:center;padding:24px">
@@ -405,6 +405,7 @@ async function getSnap(){
   return JSON.parse(doc.data().j);
 }
 async function tick(){
+  if(window.__noAccess) return;
   try{
     const d = await getSnap();
     if(!d.ts || (Date.now()/1000 - d.ts) > 600) throw 0;
@@ -419,7 +420,8 @@ async function tick(){
           d.guilds=(d.guilds||[]).filter(g=>own.has(String(g.id)));
           if(d.guilds.length&&d.server){ d.server=Object.assign({},d.server,{name:d.guilds[0].name,icon:d.guilds[0].icon,members:d.guilds[0].members,text_channels:d.guilds[0].text,voice_channels:d.guilds[0].voice,roles:d.guilds[0].roles}); }
         }
-      }catch(e){} }}
+      }catch(e){} }
+      if(!__isSup && !(d.guilds&&d.guilds.length)){ window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. لو عندك سيرفر عليه البوت أو معاك رول B.tester، اربط حسابك بزرار ديسكورد.','🔗 ربط بديسكورد'); return; }}
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
@@ -677,7 +679,7 @@ function loadConfessions(gid){
     }).join('');
   }).catch(function(e){ console.log('conf load', e); });
 }
-function showGate(t,sub){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; }
+function showGate(t,sub,btn){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; const b=document.getElementById('gatebtn'); if(b) b.textContent=btn||'لصفحة الدخول'; }
 function hideGate(){ const g=document.getElementById('gate'); if(g) g.style.display='none'; }
 async function gateAccess(u){
   if(u && (u.email===SUPER_EMAIL || window.__sup)) return hideGate();
@@ -696,7 +698,7 @@ async function gateAccess(u){
         if(doc.exists && doc.data().owner_uid===u.uid) return hideGate();
       }
     }catch(e){}
-    showGate('مفيش سيرفرات مربوطة بحسابك لسه','لو عندك سيرفر عليه البوت، سجّل دخولك بزرار ديسكورد من صفحة الدخول عشان يتربط أوتوماتيك.');
+    window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. لو عندك سيرفر عليه البوت أو معاك رول B.tester، اربط حسابك بزرار ديسكورد.','🔗 ربط بديسكورد');
   } else {
     showGate('الصفحة دي محتاجة تسجيل دخول','سجّل دخولك بجوجل أو ديسكورد أو الإيميل من صفحة الدخول.');
   }
