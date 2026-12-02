@@ -126,6 +126,7 @@ section[data-hide='1']{display:none!important}
   <button class="nav" data-p="eco"><span class="ic">🏦</span><span class="tx">الاقتصاد والمتصدرين</span></button>
   <button class="nav" data-p="cmd"><span class="ic">⚙️</span><span class="tx">الأوامر</span></button>
   <button class="nav" data-p="conf"><span class="ic">🎭</span><span class="tx">الاعترافات</span></button>
+  <button class="nav" data-p="rr"><span class="ic">🎛️</span><span class="tx">رياكت رولز</span></button>
   <button class="nav" data-p="mod"><span class="ic">🛡️</span><span class="tx">الإشراف والنسخ</span></button>
   <button class="nav" data-p="log"><span class="ic">📋</span><span class="tx">اللوج</span></button>
 </div>
@@ -184,6 +185,24 @@ section[data-hide='1']{display:none!important}
   <div class="hint">زي برو بوت: قايمة بكل الأوامر - اكتب الاسم الجديد جنب الأمر، دوس انسخ، والصقه في خاص البوت. البوت هو اللي بيحفظ التغيير فعلا</div>
   <input id="cmdsearch" placeholder="🔍 دوّر على أمر...">
   <div id="cmdlist"></div>
+</section>
+
+<section data-p="rr">
+  <h2>🎛️ رسايل الرياكت رولز</h2>
+  <div class="hint">اعمل رسالة رتب من هنا من غير أوامر: اختار الروم، اكتب نص الرسالة، وحط كل ايموجي جنب الرتبة بتاعته. البوت ينشرها في السيرفر المختار فوق ويربطها لايف. مثال: ❤️ للأحمر 💙 للأزرق، أو 👦 ولد / 👧 بنت، 🎮 جيمر / 🙅 مش جيمر</div>
+  <div class="board" style="padding:16px">
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:520px">
+      <label style="color:#8b949e;font-size:13px">الروم</label>
+      <select id="rrchan" style="padding:10px;border-radius:10px;background:#0d1117;border:1px solid #30363d;color:#e6edf3"></select>
+      <label style="color:#8b949e;font-size:13px">نص الرسالة (اختياري)</label>
+      <input id="rrtext" placeholder="مثال: اختار لونك 🎨" style="padding:10px;border-radius:10px;background:#0d1117;border:1px solid #30363d;color:#e6edf3">
+      <label style="color:#8b949e;font-size:13px">الايموجي والرتبة</label>
+      <div id="rrpairs" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" onclick="rrAddRow()" style="padding:9px;border-radius:10px;background:#161b22;border:1px dashed #30363d;color:#e6edf3;cursor:pointer">➕ زود ايموجي ورتبة</button>
+      <button type="button" onclick="rrPost()" style="padding:11px;border-radius:10px;background:#5865F2;border:none;color:#fff;font-weight:700;cursor:pointer">انشر البانل في السيرفر 🚀</button>
+      <div id="rrstatus" style="font-size:14px;min-height:18px"></div>
+    </div>
+  </div>
 </section>
 
 <section data-p="conf">
@@ -326,7 +345,7 @@ async function tick(){
     const cs = d.confessions||[];
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); }
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL){ loadConfessions(prim.id); } rrFill();
     window._d = d; renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
@@ -374,6 +393,29 @@ showPage('ov');
 
 const SUPER_EMAIL='mjarrahm2006@gmail.com';
 firebase.initializeApp({apiKey:"AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",authDomain:"ragy-bot-hub.firebaseapp.com",projectId:"ragy-bot-hub",storageBucket:"ragy-bot-hub.firebasestorage.app",messagingSenderId:"1079563338829",appId:"1:1079563338829:web:08f33e6548dc028e13c804"});
+function rrGuild(){ const d=window._d||{}; const id=window.selG||(d.guilds&&d.guilds[0]&&d.guilds[0].id); return (d.guilds||[]).find(x=>x.id===id)||{}; }
+function rrFill(){ const g=rrGuild(); const cs=document.getElementById('rrchan'); if(!cs||!g.id) return;
+  const sig=(g.id)+':'+(g.channels||[]).length+':'+(g.role_list||[]).length;
+  if(cs.dataset.sig===sig) return; cs.dataset.sig=sig;
+  cs.innerHTML=(g.channels||[]).map(c=>'<option value="'+c.id+'">#'+esc(c.name)+'</option>').join('');
+  document.querySelectorAll('.rrrole').forEach(function(sel){ sel.innerHTML=(g.role_list||[]).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join(''); });
+}
+function rrAddRow(){ const g=rrGuild(); const div=document.createElement('div'); div.className='rrrow';
+  div.style.cssText='display:flex;gap:8px;align-items:center';
+  div.innerHTML='<input class="rremoji" placeholder="😀" style="width:80px;padding:9px;border-radius:10px;background:#0d1117;border:1px solid #30363d;color:#e6edf3;text-align:center"><select class="rrrole" style="flex:1;padding:9px;border-radius:10px;background:#0d1117;border:1px solid #30363d;color:#e6edf3">'+(g.role_list||[]).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('')+'</select><button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:#f85149;cursor:pointer;font-size:16px">✖</button>';
+  document.getElementById('rrpairs').appendChild(div);
+}
+function rrPost(){ const g=rrGuild(); const st=document.getElementById('rrstatus');
+  const cid=document.getElementById('rrchan').value;
+  const text=document.getElementById('rrtext').value.trim();
+  const pairs=[].slice.call(document.querySelectorAll('.rrrow')).map(function(r){return {emoji:r.querySelector('.rremoji').value.trim(), role:r.querySelector('.rrrole').value}}).filter(function(x){return x.emoji&&x.role});
+  if(!g.id||!cid||!pairs.length){ st.textContent='اختار الروم وحط ايموجي + رتبة على الأقل'; st.style.color='#f85149'; return; }
+  if(!window.__fbUser){ st.textContent='سجل دخول الأول'; st.style.color='#f85149'; return; }
+  st.textContent='بيتحفظ...'; st.style.color='#8b949e';
+  firebase.firestore().collection('panel_requests').add({gid:g.id, cid:cid, text:text, pairs:pairs, uid:window.__fbUser.uid, ts:Date.now(), status:'pending'}).then(function(){
+    st.textContent='✅ اتبعت - البانل هيظهر في الروم خلال ثواني'; st.style.color='#2ea043';
+  }).catch(function(e){ st.textContent='❌ حصل خطأ: '+e.message; st.style.color='#f85149'; });
+}
 function loadConfessions(gid){
   firebase.firestore().collection('conf').doc(gid).get().then(function(doc){
     if(!doc.exists) return;
