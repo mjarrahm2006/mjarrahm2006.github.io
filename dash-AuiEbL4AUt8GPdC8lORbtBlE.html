@@ -388,7 +388,7 @@ async function gateAccess(u){
     try{
       const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
       const d=await r.json();
-      const gid=d.server&&d.server.id;
+      const gid=(d.server&&d.server.id)||(d.guilds&&d.guilds[0]&&d.guilds[0].id);
       if(gid){
         const doc=await firebase.firestore().collection('servers').doc(String(gid)).get();
         if(doc.exists && doc.data().owner_uid===u.uid) return hideGate();
