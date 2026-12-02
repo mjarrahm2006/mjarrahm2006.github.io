@@ -25,6 +25,10 @@ h1 img{width:36px;height:36px;border-radius:11px;object-fit:cover;vertical-align
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
 input{width:100%;padding:11px 12px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:15px}
 input:focus{outline:none;border-color:var(--acc)}
+.pwwrap{position:relative;margin-bottom:10px}
+.pwwrap input{margin-bottom:0;padding-left:42px}
+.eye{position:absolute;left:6px;top:0;height:100%;background:none;border:none;cursor:pointer;font-size:17px;color:var(--mut);padding:0 6px}
+.eye:hover{color:var(--txt)}
 .switch{margin-top:10px;font-size:13px;color:var(--mut)}
 .switch a{color:var(--acc);cursor:pointer;text-decoration:none}
 .msg{margin-top:14px;font-size:14px;min-height:20px}
@@ -49,9 +53,10 @@ input:focus{outline:none;border-color:var(--acc)}
 
   <div class="divider">أو بالإيميل</div>
   <input type="email" id="em" placeholder="الإيميل" dir="ltr">
-  <input type="password" id="pw" placeholder="كلمة السر" dir="ltr">
+  <div class="pwwrap"><input type="password" id="pw" placeholder="كلمة السر" dir="ltr"><button type="button" class="eye" id="eyeBtn" onclick="togglePw()" title="إظهار كلمة السر">👁</button></div>
   <button class="btn btn-email" id="bEmail" onclick="emailLogin()">دخول</button>
   <div class="switch">لسه معندكش حساب؟ <a onclick="toggleReg()" id="regLnk">اعمل حساب جديد</a></div>
+  <div class="switch"><a onclick="forgotPw()">نسيت كلمة السر؟</a></div>
 
   <div class="msg" id="msg"></div>
   <div class="home"><a href="./">← رجوع للرئيسية</a></div>
@@ -130,6 +135,19 @@ function emailLogin(){
   busy();
   const p = regMode ? auth.createUserWithEmailAndPassword(em, pw) : auth.signInWithEmailAndPassword(em, pw);
   p.then(function(){ msg("✅ " + (regMode ? "اتعمل حسابك!" : "تمام!") + " بتحوّلك...", "ok"); setTimeout(go, 700); }).catch(function(e){ msg("❌ " + errAr(e.code), "err"); });
+}
+
+function togglePw(){
+  const i = document.getElementById("pw"), b = document.getElementById("eyeBtn");
+  if(i.type === "password"){ i.type = "text"; b.textContent = "🙈"; b.title = "إخفاء كلمة السر"; }
+  else { i.type = "password"; b.textContent = "👁"; b.title = "إظهار كلمة السر"; }
+}
+
+function forgotPw(){
+  const em = document.getElementById("em").value.trim();
+  if(!em){ msg("اكتب إيميلك في خانة الإيميل الأول وبعدين اضغط نسيت كلمة السر", "err"); return; }
+  busy();
+  auth.sendPasswordResetEmail(em).then(function(){ msg("📧 بعتنا لينك على إيميلك، افتحه وحط كلمة السر الجديدة اللي انت عايزها", "ok"); }).catch(function(e){ msg("❌ " + errAr(e.code), "err"); });
 }
 
 function toggleReg(){
