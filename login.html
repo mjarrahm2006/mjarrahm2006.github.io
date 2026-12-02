@@ -134,9 +134,9 @@ async function handleDiscordReturn(){
     const p = new URLSearchParams(location.hash.slice(1));
     const ct = p.get("ct");
     history.replaceState(null, "", location.pathname + location.search);
-    try{ localStorage.setItem("dc_profile", JSON.stringify({n:p.get("dn")||"", a:p.get("av")||""})); }catch(e){}
+    var _pf0={n:p.get("dn")||"", a:p.get("av")||""};
     if(!ct){ msg(tt("m_discord_fail"), "err"); return true; }
-    await auth.signInWithCustomToken(ct);
+    const _cr=await auth.signInWithCustomToken(ct); try{ _pf0.u=_cr.user.uid; localStorage.setItem("dc_profile", JSON.stringify(_pf0)); }catch(e){}
     msg(tt("m_ok"), "ok");
     setTimeout(go, 800);
   }catch(e){ msg(tt("m_discord_fail"), "err"); }
@@ -144,7 +144,7 @@ async function handleDiscordReturn(){
 }
 
 
-function emailLogin(){
+function emailLogin(){ try{localStorage.removeItem("dc_profile");}catch(e){}
   const em = document.getElementById("em").value.trim(), pw = document.getElementById("pw").value;
   if(!em || !pw){ msg(tt("m_fill"), "err"); return; }
   busy();
