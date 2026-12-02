@@ -159,7 +159,7 @@ fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.j
     return h+rows.slice(0,10).map(function(r,i){return '<div class="cmd"><span>'+(i+1)+'. '+esc(r.name)+'</span><code style="background:none">'+f(r)+'</code></div>'}).join('')+'</div>';
   };
   document.getElementById('topgrid').innerHTML =
-    board('💵 أغنى اللاعبين', d.top_net, function(r){return '$'+fmt(r.net)}) +
+    board('💵 أغنى اللاعبين', d.top_net, function(r){return fmt(r.net)+' جنيه'}) +
     board('💼 أعلى المستويات', d.top_level, function(r){return 'لفل '+fmt(r.lvl)}) +
     board('💬 أكثر رسايل', d.top_msgs, function(r){return fmt(r.msgs)+' رسالة'}) +
     board('🔥 أطول ستريك', d.top_streak, function(r){return fmt(r.streak)+' يوم'});
