@@ -126,6 +126,14 @@ section[data-hide='1']{display:none!important}
 </div>
 </aside>
 <div class="main"><div class="wrap">
+<div id="gate" style="display:none;position:fixed;inset:0;background:var(--bg,#0d1117);z-index:998;align-items:center;justify-content:center;text-align:center;padding:24px">
+  <div>
+    <div style="font-size:56px">🔒</div>
+    <h2 style="margin:12px 0 8px" id="gatemsg">الصفحة دي محتاجة تسجيل دخول</h2>
+    <p style="color:var(--mut,#8b949e);max-width:340px" id="gatesub"></p>
+    <a href="login.html" style="display:inline-block;margin-top:14px;background:#5865F2;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">لصفحة الدخول</a>
+  </div>
+</div>
 <div id="maint" style="display:none;position:fixed;inset:0;background:var(--bg,#0d1117);z-index:999;align-items:center;justify-content:center;text-align:center;padding:24px">
   <div>
     <div style="font-size:56px">🔧</div>
@@ -372,12 +380,31 @@ function loadConfessions(gid){
     }).join('');
   }).catch(function(e){ console.log('conf load', e); });
 }
+function showGate(t,sub){ const g=document.getElementById('gate'); if(!g) return; g.style.display='flex'; document.getElementById('gatemsg').textContent=t; document.getElementById('gatesub').textContent=sub; }
+async function gateAccess(u){
+  if(u && u.email===SUPER_EMAIL) return;
+  if(u){
+    try{
+      const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
+      const d=await r.json();
+      const gid=d.server&&d.server.id;
+      if(gid){
+        const doc=await firebase.firestore().collection('servers').doc(String(gid)).get();
+        if(doc.exists && doc.data().owner_uid===u.uid) return;
+      }
+    }catch(e){}
+    showGate('مفيش سيرفرات مربوطة بحسابك لسه','لو عندك سيرفر عليه البوت، سجّل دخولك بزرار ديسكورد من صفحة الدخول عشان يتربط أوتوماتيك.');
+  } else {
+    showGate('الصفحة دي محتاجة تسجيل دخول','سجّل دخولك بجوجل أو ديسكورد أو الإيميل من صفحة الدخول.');
+  }
+}
 firebase.auth().onAuthStateChanged(function(u){
   window.__fbUser=u;
   const chip=document.getElementById('uchip');
   if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
   } else { chip.innerHTML='<a href="login.html" style="color:var(--acc)">دخول</a>'; }
+  gateAccess(u);
 });
 </script>
 </body>
