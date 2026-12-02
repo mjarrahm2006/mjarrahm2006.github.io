@@ -526,21 +526,22 @@ window._gk = window._gk || 'members';
 function growKey(k){ window._gk=k; growFill(); }
 function growDet(){ window._gdet=!window._gdet; growFill(); }
 function _gold(vals, labels, title){
-  const W=340,H=190,PL=38,PR=10,PT=14,PB=26; const n=vals.length;
+  const W=340,H=200,PL=38,PR=8,PT=12,PB=26; const n=vals.length;
   const nums=vals.map(v=>v||0); let mn=Math.min.apply(null,nums), mx=Math.max.apply(null,nums); if(mx===mn){ mx=mn+1; mn=Math.max(0,mn-1); }
-  const pad=(mx-mn)*0.15; mn=Math.max(0,mn-pad); mx=mx+pad;
-  const X=i=>PL+(n<2?(W-PL-PR)/2:i*(W-PL-PR)/(n-1)), Y=v=>PT+(1-(v-mn)/(mx-mn))*(H-PT-PB);
-  const up=nums[n-1]>=nums[0], col=up?'#f5b301':'#f85149', fill=up?'#f5b301':'#f85149';
+  const pad=(mx-mn)*0.18; mn=Math.max(0,mn-pad); mx=mx+pad;
+  const bw=(W-PL-PR)/Math.max(n,1); const X=i=>PL+bw*i+bw/2, Y=v=>PT+(1-(v-mn)/(mx-mn))*(H-PT-PB);
   let grid='';
-  for(let k=0;k<5;k++){ const v=mn+(mx-mn)*k/4, y=Y(v); grid+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y+'" y2="'+y+'" stroke="#2a2f3a" stroke-dasharray="2 3"/><text x="'+(PL-5)+'" y="'+(y+3)+'" font-size="8" fill="#8b949e" text-anchor="end">'+fmt(Math.round(v*10)/10)+'</text>'; }
-  // smooth path (catmull-rom -> bezier)
-  const pts=nums.map((v,i)=>[X(i),Y(v)]); let d='';
-  if(n===1){ d='M'+pts[0][0]+','+pts[0][1]; }
-  else { d='M'+pts[0][0]+','+pts[0][1]; for(let i=0;i<n-1;i++){ const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2; const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6,c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6; d+=' C'+c1x+','+c1y+' '+c2x+','+c2y+' '+p2[0]+','+p2[1]; } }
-  const area=d+' L'+pts[n-1][0]+','+(H-PB)+' L'+pts[0][0]+','+(H-PB)+' Z';
-  const dots=pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+col+'" stroke="#0d1117" stroke-width="1"/>').join('');
+  for(let k=0;k<5;k++){ const v=mn+(mx-mn)*k/4, y=Y(v); grid+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y+'" y2="'+y+'" stroke="#21262d"/><text x="'+(PL-5)+'" y="'+(y+3)+'" font-size="8" fill="#8b949e" text-anchor="end">'+fmt(Math.round(v*10)/10)+'</text>'; }
+  let c='';
+  for(let i=0;i<n;i++){ const o=i===0?nums[0]:nums[i-1], cl=nums[i]; const up=cl>=o; const col=up?'#26a69a':'#ef5350';
+    const hi=Math.max(o,cl)+(mx-mn)*0.03, lo=Math.min(o,cl)-(mx-mn)*0.03; const x=X(i), bwid=Math.max(bw*0.6,2);
+    const y1=Y(Math.max(o,cl)), y2=Y(Math.min(o,cl)); c+='<line x1="'+x+'" x2="'+x+'" y1="'+Y(hi)+'" y2="'+Y(lo)+'" stroke="'+col+'"/><rect x="'+(x-bwid/2)+'" y="'+y1+'" width="'+bwid+'" height="'+Math.max(y2-y1,1.5)+'" fill="'+col+'"/>'; }
+  const pts=nums.map((v,i)=>X(i)+','+Y(v)).join(' ');
+  const lastUp=nums[n-1]>=nums[Math.max(n-2,0)];
+  const ly=Y(nums[n-1]);
+  const ln='<polyline points="'+pts+'" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2" opacity=".6"/><line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+ly+'" y2="'+ly+'" stroke="'+(lastUp?'#26a69a':'#ef5350')+'" stroke-dasharray="4 3"/>';
   let xl=''; const step=Math.max(1,Math.ceil(n/6)); for(let i=0;i<n;i+=step){ xl+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="8" fill="#8b949e" text-anchor="middle">'+esc(String(labels[i]||'').slice(-5))+'</text>'; }
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;direction:ltr"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+fill+'" stop-opacity=".55"/><stop offset="1" stop-color="'+fill+'" stop-opacity=".02"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#gg)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2"/>'+dots+xl+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;direction:ltr;background:#0b0e14;border-radius:8px">'+grid+ln+c+xl+'</svg>';
 }
 function growFill(){
   const g=rrGuild(); const sr=g.series||[]; const wk=g.week||{};
@@ -551,14 +552,14 @@ function growFill(){
   const T=[['members','👥 الأعضاء'],['msgs','💬 الرسايل'],['voice','🎙️ الفويس'],['cmds','🤖 الأوامر']];
   const k=window._gk; const cur=T.filter(t=>t[0]===k)[0]||T[0];
   const vals=rows.map(r=>r[k]||0); const w=wk[k]||{};
-  const tabs='<div style="display:flex;gap:6px;margin-bottom:10px">'+T.map(t=>'<button class="nav" style="flex:1;'+(t[0]===k?'background:#f5b301;color:#111;font-weight:700':'')+'" onclick="growKey(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+  const tabs='<div style="display:flex;gap:6px;margin-bottom:10px">'+T.map(t=>'<button class="nav" style="flex:1;'+(t[0]===k?'background:#26a69a;color:#fff;font-weight:700':'')+'" onclick="growKey(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
   const sel='<select onchange="growMode(this.value)" style="padding:6px 10px;border-radius:8px;background:#161b22;color:#e6edf3;border:1px solid #30363d"><option value="d"'+(m==='d'||!m?' selected':'')+'>يومي</option><option value="w"'+(m==='w'?' selected':'')+'>أسبوعي</option><option value="m"'+(m==='m'?' selected':'')+'>شهري</option></select>';
   const last=vals[vals.length-1], first=vals[0]; const ch=last-first;
-  const head='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+sel+'<div style="text-align:left;direction:ltr"><span style="font-size:22px;font-weight:700;color:#f5b301">'+fmt(last)+'</span> <span style="color:'+(ch>=0?'#2ea043':'#f85149')+'">'+(ch>=0?'▲ +':'▼ ')+fmt(ch)+'</span></div></div>';
+  const head='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+sel+'<div style="text-align:left;direction:ltr"><span style="font-size:22px;font-weight:700;color:'+(ch>=0?'#26a69a':'#ef5350')+'">'+fmt(last)+'</span> <span style="color:'+(ch>=0?'#26a69a':'#ef5350')+'">'+(ch>=0?'▲ +':'▼ ')+fmt(ch)+'</span></div></div>';
   const wkc='<div style="color:#8b949e;font-size:12px;margin:6px 0">'+cur[1]+' - الأسبوع ده '+fmt(w.this||0)+' '+_pct(w.pct)+' مقابل الفات'+((w.last!==null&&w.last!==undefined)?(' ('+fmt(w.last)+')'):'')+'</div>';
   let det='';
   if(window._gdet){ det='<div style="margin-top:8px;max-height:220px;overflow:auto;font-size:12px">'+rows.slice().reverse().map(r=>'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #21262d"><span>'+esc(r.d)+'</span><span>'+fmt(r[k]||0)+'</span></div>').join('')+'</div>'; }
-  document.getElementById('growcharts').innerHTML='<div style="background:#0b0f16;border:1px solid #30363d;border-radius:14px;padding:12px">'+tabs+head+_gold(vals,rows.map(lab),cur[1])+wkc+'<button class="nav" style="width:100%;margin-top:6px;border:1px solid #f5b301;color:#f5b301;background:transparent" onclick="growDet()">'+(window._gdet?'اخفاء التفاصيل':'مزيد من التفاصيل')+'</button>'+det+'</div>';
+  document.getElementById('growcharts').innerHTML='<div style="background:#0b0f16;border:1px solid #30363d;border-radius:14px;padding:12px">'+tabs+head+_gold(vals,rows.map(lab),cur[1])+wkc+'<button class="nav" style="width:100%;margin-top:6px;border:1px solid #30363d;color:#c9d1d9;background:transparent" onclick="growDet()">'+(window._gdet?'اخفاء التفاصيل':'مزيد من التفاصيل')+'</button>'+det+'</div>';
 }
 const PROT_LBL={trap:'روم الفخ (اي حد يكتب فيه يتطرد)',spam:'مكافحة السبام',invite:'مكافحة لينكات الدعوات',mention:'مكافحة المنشن الجماعي',raid:'مكافحة الريد (دخول جماعي)',nuke:'مكافحة التخريب (حذف رومات/رولات/بان جماعي)'};
 function protFill(){
