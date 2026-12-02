@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة رغي - Owners Only</title>
+<style>
+:root{--bg:#1e1f22;--bg2:#2b2d31;--bg3:#313338;--txt:#dbdee1;--mut:#949ba4;--brand:#5865F2;--gold:#F5B301;--green:#22C55E;--red:#ED4245;--pink:#EC4899}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 40px}
+header{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #3f4147;flex-wrap:wrap}
+header img{width:44px;height:44px;border-radius:50%}
+header h1{font-size:20px;color:#fff}
+header .live{margin-inline-start:auto;font-size:13px;color:var(--green);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:p 2s infinite}
+@keyframes p{50%{opacity:.4}}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-top:16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:14px}
+.stat .v{font-size:clamp(18px,4vw,24px);font-weight:800;color:#fff}
+.stat .l{font-size:13px;color:var(--mut)}
+section{margin-top:28px}
+h2{font-size:18px;color:#fff;margin-bottom:10px}
+.boards{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.boards{grid-template-columns:1fr 1fr 1fr}}
+.board{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:14px}
+.board h3{font-size:15px;color:var(--gold);margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid #3f4147;font-size:14px}
+.row:first-of-type{border-top:none}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .vl{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank{display:inline-block;width:22px;color:var(--mut)}
+.disc{background:var(--bg2);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+.none{color:var(--mut);font-size:14px;padding:8px 2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--bg3);border:1px solid #3f4147;color:var(--mut);border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.log{background:var(--bg2);border:1px solid #3f4147;border-radius:12px;padding:6px 14px;max-height:420px;overflow-y:auto}
+.ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid #3f4147;font-size:13.5px;align-items:baseline}
+.ev:first-child{border-top:none}
+.ev .t{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{border-radius:6px;padding:1px 8px;font-size:11.5px;white-space:nowrap}
+.tag.أمر{background:#3b3f8f;color:#c9cdfb}.tag.مسح{background:#5a2323;color:#f0a8a8}.tag.فلوس{background:#1f4a2c;color:#a4e6b8}.tag.أدمن{background:#5a4a1f;color:#eed9a4}.tag.دخول{background:#23424f;color:#a8d8f0}.tag.ديت{background:#4f2340;color:#f0a8d8}
+footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img id="gicon" src="" alt="" style="display:none">
+  <h1 id="gname">لوحة رغي</h1>
+  <span class="live"><span class="dot"></span> لايف <span id="ago" style="color:var(--mut)"></span></span>
+</header>
+
+<section>
+  <h2>🖥️ السيرفر</h2>
+  <div class="grid" id="srvstats"></div>
+</section>
+
+<section>
+  <h2>🏦 الاقتصاد</h2>
+  <div class="grid" id="ecostats"></div>
+</section>
+
+<section id="discsec" style="display:none">
+  <h2>🏷️ الخصومات الشغالة</h2>
+  <div id="discs"></div>
+</section>
+
+<section id="datesec" style="display:none">
+  <h2>💘 ديت شغال دلوقتي</h2>
+  <div class="board"><div id="dateinfo"></div></div>
+</section>
+
+<section>
+  <h2>🏆 المتصدرين</h2>
+  <div class="boards">
+    <div class="board"><h3>⭐ أعلى مستويات</h3><div id="top_lvl"></div></div>
+    <div class="board"><h3>💵 أغنى كاش</h3><div id="top_cash"></div></div>
+    <div class="board"><h3>📊 أعلى ثروة</h3><div id="top_net"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>📋 اللوج</h2>
+  <div class="chips" id="chips"></div>
+  <div class="log" id="log"></div>
+</section>
+
+<footer>اللوحة دي لأونرز السيرفر بس 🔒 - بتتحدث كل ٥ ثواني</footer>
+</div>
+<script>
+const KEY = new URLSearchParams(location.search).get('k') || '';
+let filter = 'الكل';
+const FILTERS = ['الكل','أمر','مسح','فلوس','أدمن','دخول','ديت'];
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtT = ts => new Date(ts*1000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(ts*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'});
+
+document.getElementById('chips').innerHTML = FILTERS.map(f=>`<span class="chip${f===filter?' on':''}" data-f="${f}">${f==='الكل'?'الكل':f}</span>`).join('');
+document.getElementById('chips').onclick = e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  filter = c.dataset.f;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x.dataset.f===filter));
+  renderLog(window._log||[]);
+};
+function renderLog(log){
+  const L = filter==='الكل' ? log : log.filter(e=>e.type===filter);
+  document.getElementById('log').innerHTML = L.length ? L.map(e=>`<div class="ev"><span class="t">${fmtT(e.ts)}</span><span class="tag ${e.type}">${esc(e.type)}</span><span>${esc(e.text)}</span></div>`).join('') : '<div class="none">مفيش أحداث هنا لسه</div>';
+}
+function board(id, rows, val){
+  document.getElementById(id).innerHTML = rows.length ? rows.map((r,i)=>`<div class="row"><span class="nm"><span class="rank">${i+1}</span>${esc(r.name)}</span><span class="vl">${val(r)}</span></div>`).join('') : '<div class="none">لسه مفيش لاعبين</div>';
+}
+async function tick(){
+  try{
+    const r = await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    document.getElementById('ago').textContent = '';
+    if(d.server){
+      if(d.server.icon){const im=document.getElementById('gicon');im.src=d.server.icon;im.style.display='';}
+      document.getElementById('gname').textContent = 'لوحة ' + d.server.name;
+      document.getElementById('srvstats').innerHTML = [
+        ['👥 الأعضاء', fmt(d.server.members)],['💬 رومات كتابة', fmt(d.server.text_channels)],
+        ['🔊 رومات صوت', fmt(d.server.voice_channels)],['🎭 رولات', fmt(d.server.roles)],
+        ['⏱️ أبتايم البوت', d.uptime_txt||'-'],['📶 البينج', (d.ping_ms??'-')+' ms']
+      ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
+    }
+    document.getElementById('ecostats').innerHTML = [
+      ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', '$'+fmt(d.econ.total_cash)],
+      ['🏦 الخزنة', '$'+fmt(d.econ.treasury)],['📊 ثروة اللعبة كلها', '$'+fmt(d.econ.total_net)],
+      ['₿ سعر البيتكوين', '$'+fmt(d.econ.btc)],['💱 سعر الدولار', Number(d.econ.egp).toFixed(2)+' جنيه'],
+      ['📈 أسهم متداولة', fmt(d.econ.stocks)],['🛒 حاجات في السوق', fmt(d.econ.items)]
+    ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
+    const ds = document.getElementById('discsec');
+    if(d.discounts && d.discounts.length){ ds.style.display='';
+      document.getElementById('discs').innerHTML = d.discounts.map(x=>`<div class="disc">🔥 ${esc(x.who)}: خصم ${x.pct}% على ${esc(x.cat)} ${x.left?('— فاضل '+esc(x.left)):'— مفتوح'}</div>`).join('');
+    } else ds.style.display='none';
+    const dsec = document.getElementById('datesec');
+    if(d.dating && d.dating.active){ dsec.style.display='';
+      document.getElementById('dateinfo').innerHTML = `<div class="row"><span>جاري دلوقتي: ${d.dating.active} ديت</span></div>` + (d.dating.players||[]).map(p=>`<div class="row"><span class="nm">${esc(p)}</span></div>`).join('');
+    } else dsec.style.display='none';
+    board('top_lvl', d.top_level||[], r=>'لفل '+fmt(r.lvl));
+    board('top_cash', d.top_cash||[], r=>'$'+fmt(r.cash));
+    board('top_net', d.top_net||[], r=>'$'+fmt(r.net));
+    window._log = d.log||[]; renderLog(window._log);
+  }catch(e){ document.getElementById('ago').textContent = '(اتقطع، بيحاول تاني)'; }
+}
+tick(); setInterval(tick, 60000);
+</script>
+</body>
+</html>
