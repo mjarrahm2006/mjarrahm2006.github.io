@@ -381,7 +381,7 @@ function loadConfessions(gid){
     const el=document.getElementById('confessions');
     if(!items.length) return;
     el.innerHTML='<div class="none" style="color:var(--acc)">👑 ده ظاهر ليك انت بس كسوبر أدمن</div>'+items.map(function(c){
-      return '<div class="none" style="text-align:right;border-inline-start:3px solid var(--acc)"><b>اعتراف #'+(c.num||'?')+'</b><br>'+(c.text||'').replace(/</g,'&lt;')+'</div>';
+      return '<div class="none" style="text-align:right;border-inline-start:3px solid var(--acc)"><b>اعتراف #'+(c.num||'?')+'</b>'+(c.from?(' — كتبه <b>'+esc(c.from)+'</b>'):'')+(c.to?(' ➜ موجه لـ <b>'+esc(c.to)+'</b>'):'')+'<br>'+(c.text||'').replace(/</g,'&lt;')+'</div>';
     }).join('');
   }).catch(function(e){ console.log('conf load', e); });
 }
