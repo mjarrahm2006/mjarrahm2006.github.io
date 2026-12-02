@@ -523,6 +523,7 @@ async function gateAccess(u){
 }
 firebase.auth().onAuthStateChanged(function(u){
   window.__fbUser=u;
+  if(u && u.email===SUPER_EMAIL){ try{ const dd=window._d; const pg=(dd&&dd.guilds&&dd.guilds[0]&&dd.guilds[0].id)||'1577034175473655818'; loadConfessions(pg); }catch(e){} }
   const chip=document.getElementById('uchip');
   if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
