@@ -80,7 +80,7 @@ section[data-hide='1']{display:none!important}
 .cmdrow .cname{direction:ltr;unicode-bidi:isolate;text-align:start;font-size:16px;color:#fff;background:#101116;border-radius:10px;padding:6px 12px;display:inline-block;align-self:flex-start;min-width:0!important}
 .cmdrow .al{display:flex;gap:6px;flex-wrap:wrap}
 .cmdrow .ir{display:flex;gap:8px}
-.cmdrow .ir input{min-width:0}
+.cmdrow .ir input{min-width:0;width:0;flex:1}.cmdrow .ir button{flex:none}.cname{display:inline-flex!important;direction:ltr}.cname i{font-style:normal;color:var(--brand2)}
 #cmdsearch{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:#eee;padding:11px 14px;font-family:inherit;font-size:14px;margin-top:10px;outline:none}
 #cmdsearch:focus{border-color:var(--brand)}
 @media(max-width:820px){
@@ -291,7 +291,7 @@ function renderCmds(al, cmds){
   const rev = {}; Object.keys(al||{}).forEach(k=>{ (rev[al[k]] = rev[al[k]]||[]).push(k); });
   document.getElementById('cmdlist').innerHTML = (cmds||[]).map(c=>{
     const als = (rev[c]||[]).map(a=>`<span class="alichip">${esc(a)} <b data-del="${esc(a)}" title="دوس تشيل الاسم ده">×</b></span>`).join('');
-    return `<div class="cmdrow" data-n="${esc(c)}"><span class="cname">.${esc(c)}</span><div class="al">${als}</div><div class="ir"><input placeholder="اسم جديد"><button data-c="${esc(c)}">انسخ</button></div></div>`;
+    return `<div class="cmdrow" data-n="${esc(c)}"><span class="cname"><i>.</i><span>${esc(c)}</span></span><div class="al">${als}</div><div class="ir"><input placeholder="اسم جديد"><button data-c="${esc(c)}">انسخ</button></div></div>`;
   }).join('') || '<div class="none">جاري التحميل...</div>';
 }
 document.getElementById('cmdsearch').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#cmdlist .cmdrow').forEach(r=>{r.style.display=(!q||r.dataset.n.includes(q))?'':'none'})};
