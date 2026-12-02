@@ -364,7 +364,7 @@ async function tick(){
       gs.value=cur; const sg=d.guilds.find(x=>x.id===cur)||d.guilds[0];
       if(sg){ {const pi=document.getElementById('pimg'); if(sg.icon){pi.src=sg.icon;pi.style.display='';}else pi.style.display='none';} const prim=d.guilds[0];
         const nt=document.getElementById('gnote');
-        if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='ده سيرفر تاني: الإحصائيات فوق خاصة بيه. الاقتصاد والإشراف والاعترافات مشتركة بين كل السيرفرات وهتلاقيها في أماكنها تحت عادي';
+        if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='الإحصائيات والرومات والرولات فوق خاصة بالسيرفر ده. الاقتصاد والخزنة بس اللي مشتركين بين كل السيرفرات';
           document.getElementById('gname').textContent='لوحة '+sg.name;
           document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
         else nt.style.display='none'; }
@@ -393,7 +393,7 @@ async function tick(){
     const cc = d.confessions_count||0;
     document.getElementById('confessions').innerHTML = '<div class="none">🔒 الاعترافات سرية بالكامل - محتواها ومين كتبها مش ظاهرين هنا خالص' + (cc ? (' (عددها: ' + cc + ')') : '') + '</div>';
     window._d = d;
-    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(d.guilds[0].id); } rrFill(); gvFill(); accFill();
+    if(window.__fbUser && window.__fbUser.email===SUPER_EMAIL && d.guilds && d.guilds[0]){ loadConfessions(window.selG||d.guilds[0].id); } rrFill(); gvFill(); accFill();
     renderMod();
     window._log = d.log||[]; renderLog(window._log);
     renderCmds(d.aliases||{}, d.cmds||[]);
