@@ -116,8 +116,8 @@ async function canSee(u){
 }
 async function go(){
   const u = auth.currentUser;
-  if(await canSee(u)){ location.href = DASH; return; }
-  msg(tt("m_no_servers"), "err");
+  if(u){ location.href = DASH; return; }
+  msg(tt("m_fill"), "err");
 }
 
 function discordLogin(){
