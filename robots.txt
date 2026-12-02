@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /dash-
 Disallow: /data.json
+Disallow: /login.html
 Sitemap: https://mjarrahm2006.github.io/sitemap.xml
