@@ -68,6 +68,11 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:12.5px}
 </section>
 
 <section>
+  <h2>🌐 السيرفرات اللي البوت فيها</h2>
+  <div class="grid" id="gcount"></div>
+</section>
+
+<section>
   <h2>🏦 الاقتصاد</h2>
   <div class="grid" id="ecostats"></div>
 </section>
@@ -188,6 +193,9 @@ async function tick(){
         ['🔊 رومات صوت', fmt(d.server.voice_channels)],['🎭 رولات', fmt(d.server.roles)],
         ['⏱️ أبتايم البوت', d.uptime_txt||'-'],['📶 البينج', (d.ping_ms??'-')+' ms']
       ].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
+    }
+    if(d.guilds){
+      document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px">${esc(x.name)}</div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
     }
     document.getElementById('ecostats').innerHTML = [
       ['🧑‍🤝‍🧑 لاعبين', fmt(d.econ.users)],['💵 كاش اللعبة كله', '$'+fmt(d.econ.total_cash)],
