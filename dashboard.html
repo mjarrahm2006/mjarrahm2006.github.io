@@ -430,8 +430,8 @@ async function tick(){
     document.getElementById('maint').style.display='none';
     document.getElementById('ago').textContent = '';
     if(d.server){
-      if(d.server.icon){const im=document.getElementById('gicon');im.src=d.server.icon;im.style.display='';}
-      document.getElementById('gname').textContent = 'لوحة ' + d.server.name;
+      if(d.server.icon && !(window.__pf&&window.__pf.a)){const im=document.getElementById('gicon');im.src=d.server.icon;im.style.display='';}
+      setHdr();
       const pg=(d.guilds&&d.guilds[0])||{};
       document.getElementById('srvstats').innerHTML = [
         ['👥 الأعضاء', fmt(d.server.members)],['💬 رومات كتابة', fmt(d.server.text_channels)],
@@ -447,7 +447,7 @@ async function tick(){
       if(sg){ {const pi=document.getElementById('pimg'); if(sg.icon){pi.src=sg.icon;pi.style.display='';}else pi.style.display='none';} const prim=d.guilds[0];
         const nt=document.getElementById('gnote');
         if(sg.id!==prim.id){ nt.style.display='block'; nt.textContent='الإحصائيات والرومات والرولات فوق خاصة بالسيرفر ده. الاقتصاد والخزنة بس اللي مشتركين بين كل السيرفرات';
-          document.getElementById('gname').textContent='لوحة '+sg.name;
+          setHdr();
           document.getElementById('srvstats').innerHTML=[['👥 الأعضاء',fmt(sg.members)],['💬 رومات كتابة',fmt(sg.text)],['🔊 رومات صوت',fmt(sg.voice)],['🎭 رولات',fmt(sg.roles)],['📈 نسبة تطور السيرفر',gtxt(sg)]].map(x=>`<div class="stat"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join(''); }
         else nt.style.display='none'; }
       document.getElementById('gcount').innerHTML = `<div class="stat"><div class="v">${fmt(d.guilds.length)}</div><div class="l">🌐 عدد السيرفرات</div></div>` + d.guilds.map(x=>`<div class="stat"><div class="v" style="font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px">${x.icon?`<img src="${x.icon}" style="width:44px;height:44px;border-radius:14px;object-fit:cover">`:''}<span>${esc(x.name)}</span></div><div class="l">👥 ${fmt(x.members)} عضو</div></div>`).join('');
@@ -686,6 +686,7 @@ function loadConfessions(gid){
 }
 
 
+function setHdr(){ var p=window.__pf||{}; var g=document.getElementById('gname'); var im=document.getElementById('gicon'); if(p.n||p.a){ g.textContent=p.n||'لوحة التحكم'; if(p.a){im.src=p.a;im.style.display='';im.style.borderRadius='50%';} } else if(window.__fbUser){ g.textContent=window.__fbUser.displayName||'لوحة التحكم'; } }
 function rankChip(){ const RK={superowner:'Super Owner',founder:'Founder',owner:'Owner',tester:'Tester'}; const r=window.__sup?'superowner':window.__rank; let el=document.getElementById('rankchip'); const host=document.getElementById('gname')||document.querySelector('.brand'); if(!el){ el=document.createElement('span'); el.id='rankchip'; el.style.cssText='display:inline-block;margin:0 8px;padding:2px 10px;border-radius:12px;background:var(--acc,#d9a877);color:#1b1410;font-size:12px;font-weight:700;vertical-align:middle'; const b=document.querySelector('.brand')||document.querySelector('.side .logo')||document.querySelector('aside'); (b||document.body).appendChild(el); } el.style.display=(r&&RK[r])?'inline-block':'none'; el.textContent=RK[r]||''; }
 function lkEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
 async function lkReq(type,gid){ const u=window.__fbUser; if(!u) throw 'noauth'; return firebase.firestore().collection('panel_requests').add({type:type,gid:gid||'',uid:u.uid,ts:Date.now(),status:'pending'}); }
@@ -752,7 +753,7 @@ firebase.auth().onAuthStateChanged(function(u){
   try{rankChip();}catch(e){}
   if(u && !window.__sup && String(u.uid).indexOf('discord:')===0){ (async function(){ try{ await window.__claimsP; if(window.__sup) return; const ld=await firebase.firestore().collection('links').doc(u.uid).get(); if(ld.exists){ window.__rank=JSON.parse(ld.data().j||'{}').rank||null; rankChip(); } }catch(e){} })(); }
   const chip=document.getElementById('uchip');
-  if(u){ chip.innerHTML='👤 '+(u.displayName||u.email||'ديسكورد')+' · <a href="#" onclick="openLink();return false" style="color:var(--acc)">🔗 السيرفرات</a> · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
+  if(u){ var __pf={}; try{__pf=JSON.parse(localStorage.getItem('dc_profile')||'{}');}catch(e){} window.__pf=__pf; var __nm=__pf.n||u.displayName||u.email||'ديسكورد'; var __av=__pf.a?'<img src="'+esc(__pf.a)+'" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;object-fit:cover">':'👤 '; chip.innerHTML=__av+esc(__nm)+' · <a href="#" onclick="openLink();return false" style="color:var(--acc)">🔗 السيرفرات</a> · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
     const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
   } else { chip.innerHTML='<a href="login.html" style="color:var(--acc)">دخول</a>'; }
   gateAccess(u);
