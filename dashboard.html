@@ -753,8 +753,8 @@ firebase.auth().onAuthStateChanged(function(u){
   try{rankChip();}catch(e){}
   if(u && !window.__sup && String(u.uid).indexOf('discord:')===0){ (async function(){ try{ await window.__claimsP; if(window.__sup) return; const ld=await firebase.firestore().collection('links').doc(u.uid).get(); if(ld.exists){ window.__rank=JSON.parse(ld.data().j||'{}').rank||null; rankChip(); } }catch(e){} })(); }
   const chip=document.getElementById('uchip');
-  if(u){ var __pf={}; try{__pf=JSON.parse(localStorage.getItem('dc_profile')||'{}');}catch(e){} window.__pf=__pf; var __nm=__pf.n||u.displayName||u.email||'ديسكورد'; var __av=__pf.a?'<img src="'+esc(__pf.a)+'" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;object-fit:cover">':'👤 '; chip.innerHTML=__av+esc(__nm)+' · <a href="#" onclick="openLink();return false" style="color:var(--acc)">🔗 السيرفرات</a> · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
-    const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); firebase.auth().signOut().then(function(){location.reload();});};
+  if(u){ var __pf={}; try{__pf=JSON.parse(localStorage.getItem('dc_profile')||'{}');}catch(e){} if(__pf.u!==u.uid){__pf={};} window.__pf=__pf; var __nm=__pf.n||u.displayName||u.email||'ديسكورد'; var __av=__pf.a?'<img src="'+esc(__pf.a)+'" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;object-fit:cover">':'👤 '; chip.innerHTML=__av+esc(__nm)+' · <a href="#" onclick="openLink();return false" style="color:var(--acc)">🔗 السيرفرات</a> · <a href="#" id="sout" style="color:var(--mut)">خروج</a>';
+    const so=document.getElementById('sout'); if(so) so.onclick=function(e){e.preventDefault(); try{localStorage.removeItem('dc_profile');}catch(e){} firebase.auth().signOut().then(function(){location.reload();});};
   } else { chip.innerHTML='<a href="login.html" style="color:var(--acc)">دخول</a>'; }
   gateAccess(u);
 });
