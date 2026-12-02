@@ -160,7 +160,7 @@ fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.j
   };
   document.getElementById('topgrid').innerHTML =
     board('💵 أغنى اللاعبين', d.top_net, function(r){return '$'+fmt(r.net)}) +
-    board('💼 أعلى المستويات', d.top_lvl, function(r){return 'لفل '+fmt(r.lvl)}) +
+    board('💼 أعلى المستويات', d.top_level, function(r){return 'لفل '+fmt(r.lvl)}) +
     board('💬 أكثر رسايل', d.top_msgs, function(r){return fmt(r.msgs)+' رسالة'}) +
     board('🔥 أطول ستريك', d.top_streak, function(r){return fmt(r.streak)+' يوم'});
 }).catch(function(){var el=document.getElementById('topgrid'); if(el) el.innerHTML='<p class="sub">القايمة مش متاحة دلوقتي</p>';});
