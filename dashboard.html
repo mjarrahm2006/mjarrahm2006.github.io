@@ -536,7 +536,7 @@ function showPage(p){document.querySelectorAll('section[data-p]').forEach(s=>{if
 showPage('ov');
 
 const SUPER_EMAIL='mjarrahm2006@gmail.com';
-firebase.initializeApp({apiKey:"AIzaSyAtVt6_FT8vRNl0UJTTnmA5hqh78sk96qk",authDomain:"ragy-bot-hub.firebaseapp.com",projectId:"ragy-bot-hub",storageBucket:"ragy-bot-hub.firebasestorage.app",messagingSenderId:"1079563338829",appId:"1:1079563338829:web:08f33e6548dc028e13c804"});
+firebase.initializeApp({apiKey:"FIREBASE_WEB_API_KEY_REDACTED",authDomain:"ragy-bot-hub.firebaseapp.com",projectId:"ragy-bot-hub",storageBucket:"ragy-bot-hub.firebasestorage.app",messagingSenderId:"1079563338829",appId:"1:1079563338829:web:08f33e6548dc028e13c804"});
 function accFill(){ if(window.__fbUser){ document.getElementById('accmail').textContent = window.__fbUser.email || window.__fbUser.uid; } }
 function accPw(){ const st=document.getElementById('accstatus');
   const p1=document.getElementById('accnew').value, p2=document.getElementById('accnew2').value;
@@ -727,10 +727,44 @@ async function gateAccess(u){
         if(doc.exists && doc.data().owner_uid===u.uid) return hideGate();
       }
     }catch(e){}
+    if(!window.__sup){ pubMode(); return; }
     window.__noAccess=true; showGate('مفيش سيرفرات مربوطة بحسابك لسه','لسه مفيش بيانات تتعرض. اختار السيرفر اللي عايز تربطه (لازم تكون أدمن أو معاك رول B.tester).','🔗 دخول بديسكورد'); lkLoad();
   } else {
-    showGate('الصفحة دي محتاجة تسجيل دخول','سجّل دخولك بجوجل أو ديسكورد أو الإيميل من صفحة الدخول.');
+    pubMode();
   }
+}
+async function pubMode(){
+  if(window.__pub) return; window.__pub=true; window.__noAccess=true;
+  const g=document.getElementById('gate'); if(g) g.style.display='none';
+  const st=document.createElement('style'); st.textContent='.ir,.cmdrow .al b{display:none!important}'; document.head.appendChild(st);
+  document.querySelectorAll('.nav[data-p]').forEach(function(b){ if(['eco','gro','cmd'].indexOf(b.dataset.p)<0) b.style.display='none'; });
+  document.querySelectorAll('section[data-p]').forEach(function(x){ if(['eco','gro','cmd'].indexOf(x.dataset.p)<0) x.style.display='none'; });
+  ['editsec'].forEach(function(i){ const e=document.getElementById(i); if(e) e.style.display='none'; });
+  const sb=document.querySelector('.picker'); if(sb) sb.style.display='none';
+  const ht=document.getElementById('herot'); if(ht) ht.textContent='أهلاً بيك في سهران 👋';
+  const hp=document.querySelector('.hero p'); if(hp) hp.textContent='الأقسام دي عامة للكل. سجّل دخولك عشان تشوف حسابك والبروفايل بتاعك';
+  showPage('eco');
+  try{
+    const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'}); const d=await r.json();
+    const e=d.econ||{};
+    if(!d.econ){ const x=document.getElementById('ecostats'); if(x&&x.previousElementSibling) x.previousElementSibling.style.display='none'; if(x) x.style.display='none'; }
+    if(!d.growth){ document.querySelectorAll('[data-p=gro],.nav[data-p=gro]').forEach(function(x){x.style.display='none'}); }
+    if(!d.cmds){ document.querySelectorAll('[data-p=cmd],.nav[data-p=cmd]').forEach(function(x){x.style.display='none'}); }
+    if(d.econ) document.getElementById('ecostats').innerHTML=[['🧑‍🤝‍🧑 لاعبين',fmt(e.users)],['💵 كاش اللعبة كله',fmt(e.sum_money)+' جنيه'],['📊 ثروة اللعبة كلها',fmt(e.total_net)+' جنيه'],['₿ سعر البيتكوين',fmt(e.btc)+' جنيه'],['💱 سعر الدولار',Number(e.egp||0).toFixed(2)+' جنيه'],['📈 أسهم متداولة',fmt(e.stocks)],['🛒 حاجات في السوق',fmt(e.items)],['✉️ كل الرسايل',fmt(e.msgs)]].map(x=>'<div class="stat"><div class="v">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    const es=document.getElementById('ecosec'); if(es) es.style.display='none';
+    const ds=document.getElementById('discsec');
+    if(d.discounts&&d.discounts.length){ ds.style.display=''; document.getElementById('discs').innerHTML=d.discounts.map(x=>'<div class="disc">🔥 خصم '+Number(x.pct)+'% على '+esc(x.cat)+(x.left?(' — فاضل '+esc(x.left)):' — مفتوح')+'</div>').join(''); }
+    board('top_lvl',d.top_level||[],r=>'لفل '+fmt(r.lvl));
+    board('top_net',d.top_net||[],r=>fmt(r.net)+' جنيه');
+    board('top_msgs',d.top_msgs||[],r=>fmt(r.msgs)+' رسالة');
+    board('top_streak',d.top_streak||[],r=>'🔥 '+fmt(r.streak)+' يوم');
+    const bc=document.getElementById('top_cash'); if(bc&&bc.parentNode) bc.parentNode.style.display='none';
+    const gr=d.growth||{}; window._d={guilds:[{id:'pub',series:gr.series||[],week:gr.week||{},growth7:gr.growth7,growth_abs:gr.growth_abs,members:gr.members}]}; window.selG='pub';
+    document.getElementById('growcards').innerHTML=[['👥 الأعضاء',fmt(gr.members)],['📈 نسبة تطور السيرفر',gtxt(gr)]].map(x=>'<div class="stat"><div class="v">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>').join('');
+    try{growFill();}catch(x){console.log(x)}
+    if(d.cmds) renderCmds({}, d.cmds);
+    const ag=document.getElementById('ago'); if(ag) ag.innerHTML='<a href="login.html" style="color:var(--acc)">سجّل / ادخل</a>';
+  }catch(x){ const ag=document.getElementById('ago'); if(ag) ag.textContent='(مش قادر يحمّل البيانات دلوقتي)'; }
 }
 document.addEventListener('click',function(e){
   if(!e.target||e.target.id!=='ed_go') return;
