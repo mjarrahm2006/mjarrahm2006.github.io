@@ -8,7 +8,9 @@ window.Srv = (() => {
   const CMDS = [{"t": "💘 البلايند ديت", "items": [["/start bdshow", "يفتح التسجيل ويبدأ الشو (ولاد وبنات بعدد متساوي)"], ["/leave", "تخرج من التسجيل قبل ما الشو يبدأ"]]}, {"t": "🏦 البنك والفلوس", "items": [[".بنك", "القايمة الرئيسية: البورصة والسوق والوظايف ومحفظتك"], [".رصيد", "كاشك ولفلك ووظيفتك وإجمالي ثروتك (.رصيد @حد لحد تاني)"], [".راتب", "تاخد راتبك اليومي حسب وظيفتك"], [".تحويل @حد 100", "تحويل فلوس للاعب (رسوم 5% لخزنة السيرفر)"], [".قمار 100", "قمار بالمبلغ اللي تحطه"], [".نهب @حد", "محاولة نهب لاعب (فيها ريسك)"], [".توب", "أغنى اللاعبين"], [".مستوى / .مستويات", "مستواك وقايمة أعلى المستويات"], [".اشعارات", "تشغيل/إيقاف الملخص اليومي على الخاص"]]}, {"t": "📈 البورصة والسوق", "items": [[".شراء رمز / .بيع رمز", "شراء وبيع الأسهم والمعادن من جوه قايمة .بنك"], [".محفظة", "أسهمك ومعادنك وبيتكوينك بقيمتها الحالية"], [".صرف دولار 50 / .صرف جنيه 1000", "صرف بين الدولار والجنيه"], [".تلميح", "تلميح السوق (محتاج مهارة عين الصقر أو سمسار كبير)"]]}, {"t": "🧠 المهارات", "items": [[".مهارات", "مهاراتك اللي اتفتحت بالمستوى"], [".تفعيل اسم", "تغيير المهارة الشغالة"]]}, {"t": "🛠️ أوامر صاحب السيرفر", "items": [[".سعر رمز قيمة", "يغير سعر أي سهم أو معدن"], [".لفل @حد 50 / .فلوس @حد 1000", "يضبط مستوى أو يدي فلوس"], [".خزنة", "رصيد خزنة السيرفر، و.خزنة @حد مبلغ يدفع منها"], [".خصم قسم 20 [مدة]", "خصم على قسم أو على كلو، ولشخص معين بمنشن، وبمدة لو عايز"], [".تصفير @حد [قسم] / .ترجيع @حد", "مسح بدون فلوس وترجيع آخر مسح"], [".شات [@حد] / .ابعت @حد رسالة / .ديت", "متابعة خاص البوت وإرسال رسايل ومين بيلعب دلوقتي"], [".لغة ar / .لغة en", "يضبط لغة البوت للسيرفر"]]}, {"t": "🗑️ الرسايل الممسوحة", "items": [[".s أو ،s", "آخر رسالة اتمسحت في الروم (،s 5 للأقدم) - بيشوفها بس اللي البوت شافها وهي موجودة"]]}];
 
   const TABS = [['dash', 'الداشبورد'], ['cmd', 'الأوامر'], ['mod', 'الإشراف والنسخ'], ['log', 'اللوج'], ['gw', 'قيفاوي'], ['acc', 'الحساب'], ['conf', 'الاعترافات']];
-  const tabsNow = () => TABS.filter(([k]) => k !== 'conf' || (cur && cur.owner));
+  TABS.push(['eco', 'الاقتصاد والتضخم']);
+  const OWNER_TABS = ['conf', 'eco'];
+  const tabsNow = () => TABS.filter(([k]) => OWNER_TABS.indexOf(k) < 0 || (cur && cur.owner));
 
   let cur = null, page = null, seq = 0, tab = 'dash', D = {}, heroEl = null, tabsEl = null, bodyEl = null;
 
@@ -134,15 +136,6 @@ window.Srv = (() => {
           h('i', { style: 'height:' + Math.round(18 + (p.c - mn) / rg * 82) + '%' }), h('span', {}, p.d)));
       })())),
       rowsCard([['أعضاء جدد (30 يوم)', fmt(D.more.new30 || 0)], ['خرجوا (30 يوم)', fmt(D.more.left30 || 0)]])));
-    if (cur && cur.owner && D.eco) out.push(sec('الاقتصاد والتضخم (سوبر أونر)',
-      h('div', { class: 'grid4' }, stat('إجمالي الكاش', D.eco.total_cash), stat('عدد اللاعبين', D.eco.players), stat('متوسط الثروة', D.eco.avg), stat('خزنة السيرفر', D.eco.treasury)),
-      rowsCard([['نسبة التضخم', D.eco.inflation + '%'], ['أغنى لاعب', (D.eco.top && D.eco.top[0] ? D.eco.top[0].name + ' - ' + fmt(D.eco.top[0].cash) : '-')]]),
-      h('h3', {}, 'تعديل الاقتصاد'),
-      h('div', { class: 'card' },
-        setRow('العملية', h('div', { class: 'seg' }, ['إضافة', 'خصم', 'ضبط'].map(t => h('button', { class: 'pill', type: 'button', onclick: () => toast('الحفظ مش مفعّل في البريفيو') }, t)))),
-        setRow('العضو', fld('', '220px')),
-        setRow('المبلغ', nfld(0))),
-      note('القسم ده بيظهر لمالك السيرفر بس.'), saveBar()));
     out.push(sec('روابط',
       h('div', { class: 'srvlink' }, h('a', { href: '/shop' }, '🛒 المتجر'), h('a', { href: '/top' }, '🏆 التوب'), h('a', { href: '/commands' }, '📜 الأوامر')),
       note('البوت شغال 24 ساعة. كل الأرقام والفلوس وهمية للعب، مفيش فلوس حقيقية هنا.')));
@@ -228,9 +221,23 @@ window.Srv = (() => {
       note('التاب ده بيظهر لمالك السيرفر بس. الاعترافات بتتبعت من أمر /confess وبتنشر في روم الاعترافات.'))];
   }
 
+  function tabEco() {
+    if (cur && cur.owner ? false : true) return [empty('القسم ده لمالك السيرفر بس')];
+    if (D.eco ? false : true) return [sec('الاقتصاد والتضخم (سوبر أونر)', empty('مفيش بيانات اقتصاد للسيرفر ده'))];
+    return [sec('الاقتصاد والتضخم (سوبر أونر)',
+      h('div', { class: 'grid4' }, stat('إجمالي الكاش', D.eco.total_cash), stat('عدد اللاعبين', D.eco.players), stat('متوسط الثروة', D.eco.avg), stat('خزنة السيرفر', D.eco.treasury)),
+      rowsCard([['نسبة التضخم', D.eco.inflation + '%'], ['أغنى لاعب', (D.eco.top && D.eco.top[0] ? D.eco.top[0].name + ' - ' + fmt(D.eco.top[0].cash) : '-')]]),
+      h('h3', {}, 'تعديل الاقتصاد'),
+      h('div', { class: 'card' },
+        setRow('العملية', h('div', { class: 'seg' }, ['إضافة', 'خصم', 'ضبط'].map(t => h('button', { class: 'pill', type: 'button', onclick: () => toast('الحفظ مش مفعّل في البريفيو') }, t)))),
+        setRow('العضو', fld('', '220px')),
+        setRow('المبلغ', nfld(0))),
+      note('القسم ده بيظهر لمالك السيرفر بس.'), saveBar())];
+  }
+
   function render() {
-    if (tab === 'conf' && !(cur && cur.owner)) tab = 'dash';
-    const fn = { dash: tabDash, cmd: tabCmd, mod: tabMod, log: tabLog, gw: tabGw, acc: tabAcc, conf: tabConf }[tab] || tabDash;
+    if (OWNER_TABS.indexOf(tab) >= 0 && !(cur && cur.owner)) tab = 'dash';
+    const fn = { dash: tabDash, cmd: tabCmd, mod: tabMod, log: tabLog, gw: tabGw, acc: tabAcc, conf: tabConf, eco: tabEco }[tab] || tabDash;
     bodyEl.replaceChildren(...fn());
     bodyEl.classList.remove('in'); void bodyEl.offsetHeight; bodyEl.classList.add('in');
     window.scrollTo(0, 0);
