@@ -35,7 +35,7 @@ const tabs = {
       const own = s.owned.includes(i.id), sw = h('div', { class: 'sw ' + (slot === 'bg' ? 'bg-' + i.id : slot === 'frame' ? 'fr-' + i.id : '') }, slot === 'name' ? 'اسمك' : '');
       if (slot === 'name' && HEX.test(i.hex || '')) sw.style.color = i.hex;  // CSSOM مش inline-HTML
       return h('div', { class: 'card it' }, sw, h('b', {}, i.name), h('span', { class: 'mut' }, own ? 'مملوك' : fmt(i.price) + ' 🪙'),
-        h('button', { class: 'btn', onclick: () => act(own ? '/api/me/shop/equip' : '/api/me/shop/buy', i.id, own ? 'اتفعّل ✅' : 'تم الشراء ✅') }, own ? 'تفعيل' : 'شراء'));
+        h('button', { class: 'btn' + (own && s.eq && s.eq[i.slot] === i.id ? ' on' : ''), onclick: () => act(own ? '/api/me/shop/equip' : '/api/me/shop/buy', i.id, own ? 'اتفعّل ✅' : 'تم الشراء ✅') }, own && s.eq && s.eq[i.slot] === i.id ? 'مفعل' : own ? 'تفعيل' : 'شراء'));
     }))];
     box.append(h('p', {}, '💵 رصيدك: ', h('b', {}, fmt(s.balance)), s.discount ? h('span', { class: 'badge' }, ' خصم ' + s.discount + '%') : ''), msg, ...sec('bg', '🖼️ خلفيات'), ...sec('name', '🎨 لون الاسم'), ...sec('frame', '🔲 إطارات'));
     return box;
