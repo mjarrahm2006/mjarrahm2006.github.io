@@ -4,4 +4,4 @@ Disallow: /dash-
 Disallow: /dashboard.html
 Disallow: /data.json
 Disallow: /login.html
-Sitemap: https://blind-date-bot.fadehost.app/sitemap.xml
+Sitemap: https://sahran-bot-production.up.railway.app/sitemap.xml
