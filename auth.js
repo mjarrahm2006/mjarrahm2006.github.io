@@ -262,6 +262,7 @@ Auth.nav = async (active) => {
   el.innerHTML = '<a class="brand" href="/"><img src="/sahran_avatar.png" alt="">سهران</a><span class="links"></span><span class="acc-slot"></span>';
   TABS.forEach(([t, u]) => { const a = document.createElement('a'); a.href = u; a.textContent = t; if (u === active) a.className = 'on'; el.querySelector('.links').append(a); });
   document.body.prepend(el); Auth.style(); await Auth.load();
+  if (location.pathname === '/servers' && !ownerOnly()) { location.replace('/account'); return Auth.me; }
   const slot = el.querySelector('.acc-slot'), b = document.createElement(Auth.me ? 'a' : 'button');
   if (Auth.me) { b.className = 'acc'; b.href = '/account'; b.textContent = Auth.me.name || 'حسابي'; } else { b.className = 'acc login'; b.textContent = 'دخول بديسكورد'; b.onclick = Auth.start; }
   slot.append(b);
@@ -278,7 +279,9 @@ const rgIcon = (host, g, size) => {
   else host.textContent = (g.name || '?').trim().slice(0, 1);
 };
 const rgState = (g) => g.manage ? '' : (g.admin ? 'البوت مش موجود' : 'عرض فقط');
+const ownerOnly = () => { const t = (Auth.me && Auth.me.title) || ''; return t === 'سوبر أونر' || t === 'أونر'; };
 Auth.rail = async (el) => {
+  if (!ownerOnly()) return;
   let gl = []; try { gl = (await Auth.call('/api/me/servers')).guilds || []; } catch (e) { return; }
   /* الدواير للسيرفرات اللي البوت موجود فيها وانت أدمن فيها بس */
   gl = gl.filter(g => g && g.manage);
