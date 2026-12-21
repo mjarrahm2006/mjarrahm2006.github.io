@@ -95,6 +95,7 @@ html[dir=ltr] .nb .btn{margin-inline-start:auto}
 if(p&&p!==cur&&["en", "ar"].indexOf(p)>-1&&!location.search.includes('nolang')&&!document.referrer.startsWith(location.origin)){location.replace(p===def?location.origin+'/':location.origin+'/'+p+'/');}}catch(e){}})();
 function setLang(c){try{localStorage.setItem('lang',c)}catch(e){}}
 </script>
+<link rel="stylesheet" href="/skin.css?v=20261221a">
 </head>
 <body>
 <nav class="nb"><div class="wrap"><b><img src="sahran_avatar.png" alt="Sahran" width="28" height="28"> Sahran</b>
@@ -144,7 +145,7 @@ function setLang(c){try{localStorage.setItem('lang',c)}catch(e){}}
 </main>
 <script>
 var T={"no_players": "No players yet", "lb_net": "💵 Richest players", "lb_level": "💼 Top levels", "lb_msgs": "💬 Most messages", "lb_streak": "🔥 Longest streak", "cur": "EGP", "lvl": "Level", "msgs": "messages", "days": "days", "lb_fail": "The leaderboard is not available right now"};
-fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+fetch('/api/public/top?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
   var fmt=function(n){return Math.round(Number(n)||0).toLocaleString('en-US')};
   var board=function(t,rows,f){
@@ -162,3 +163,4 @@ fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.j
 <footer>Sahran 🌙 - all numbers and money are play money. There is no real money here.</footer>
 </body>
 </html>
+
