@@ -252,11 +252,15 @@ html.srvmode #srvpage.on{opacity:1;transform:none}
 
 `;
 Auth.style = () => {
+  if (!document.getElementById('skinlink')) {
+    const lk = document.createElement('link'); lk.id = 'skinlink'; lk.rel = 'stylesheet';
+    lk.href = '/skin.css?v=20261221a'; document.head.append(lk);
+  }
   if (document.getElementById('authcss')) return;
   const s = document.createElement('style'); s.id = 'authcss'; s.textContent = Auth.CSS; document.head.append(s);
 };
 
-const TABS = [['الأوامر', '/commands'], ['التوب', '/top'], ['المتجر', '/shop'], ['حسابي', '/account']];
+const TABS = [['الأوامر', '/commands'], ['التوب', '/top'], ['المتجر', '/shop'], ['سيرفراتي', '/servers'], ['الإعدادات', '/settings'], ['حسابي', '/account']];
 Auth.nav = async (active) => {
   const el = document.createElement('div'); el.className = 'mnav';
   el.innerHTML = '<a class="brand" href="/"><img src="/sahran_avatar.png" alt="">سهران</a><span class="links"></span><span class="acc-slot"></span>';
