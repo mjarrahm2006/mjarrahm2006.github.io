@@ -95,6 +95,7 @@ html[dir=ltr] .nb .btn{margin-inline-start:auto}
 if(p&&p!==cur&&["en", "ar"].indexOf(p)>-1&&!location.search.includes('nolang')&&!document.referrer.startsWith(location.origin)){location.replace(p===def?location.origin+'/':location.origin+'/'+p+'/');}}catch(e){}})();
 function setLang(c){try{localStorage.setItem('lang',c)}catch(e){}}
 </script>
+<link rel="stylesheet" href="/skin.css?v=20261221a">
 </head>
 <body>
 <nav class="nb"><div class="wrap"><b><img src="../sahran_avatar.png" alt="سهران" width="28" height="28"> سهران</b>
@@ -144,7 +145,7 @@ function setLang(c){try{localStorage.setItem('lang',c)}catch(e){}}
 </main>
 <script>
 var T={"no_players": "لسه مفيش لاعبين", "lb_net": "💵 أغنى اللاعبين", "lb_level": "💼 أعلى المستويات", "lb_msgs": "💬 أكثر رسايل", "lb_streak": "🔥 أطول ستريك", "cur": "جنيه", "lvl": "لفل", "msgs": "رسالة", "days": "يوم", "lb_fail": "القايمة مش متاحة دلوقتي"};
-fetch('../data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+fetch('/api/public/top?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
   var fmt=function(n){return Math.round(Number(n)||0).toLocaleString('en-US')};
   var board=function(t,rows,f){
@@ -162,3 +163,4 @@ fetch('../data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return 
 <footer>سهران 🌙 - كل الأرقام والفلوس وهمية للعب، مفيش فلوس حقيقية هنا.</footer>
 </body>
 </html>
+
