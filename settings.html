@@ -89,7 +89,6 @@
 <script src="/auth.js?v=20261221a"></script>
 <script>
 (function(){
-  try{ if(Auth&&Auth.nav) Auth.nav('/settings'); }catch(e){}
   var k='sh_motion', on=false;
   try{ on = localStorage.getItem(k)==='1'; }catch(e){}
   var b=document.getElementById('swMotion');
