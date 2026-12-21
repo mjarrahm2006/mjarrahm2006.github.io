@@ -137,3 +137,7 @@ body{padding-top:0 !important}
 .hero .badge,.badge{background:rgba(192,132,252,.16) !important;border:1px solid rgba(192,132,252,.42) !important;color:#E9D5FF !important}
 .nb .lang{background:rgba(255,255,255,.08) !important;color:#E9D5FF !important;border:1px solid rgba(255,255,255,.14) !important;border-radius:999px !important}
 .nb .btn{background:linear-gradient(180deg,rgba(192,132,252,.95),rgba(147,51,234,.95)) !important;color:#1A0724 !important}
+
+/* fill viewport below short pages */
+html{background:#2A0F33 !important;background-image:linear-gradient(178deg,#2A0F33 0%,#3A1140 46%,#4E1440 100%) !important;background-attachment:fixed !important;background-repeat:no-repeat !important;min-height:100vh}
+body{min-height:100vh !important}
